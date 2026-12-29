@@ -9,13 +9,14 @@ from __future__ import annotations
 
 from livekit.agents import Agent, ChatContext, RunContext, function_tool
 
-from . import prompts_bs
+from . import core, prompts_bs
 from .prompts import AI_DISCLOSURE, QUALIFIER_INSTRUCTIONS, SALES_INSTRUCTIONS
 from .state import LeadState
 from .tools import (
     book_callback,
     build_qualifier_tools_bs,
     build_sales_tools_bs,
+    cancel_callback,
     check_do_not_call,
     get_package_details,
     list_packages,
@@ -39,6 +40,7 @@ class SalesAgent(Agent):
                 get_package_details,
                 propose_callback,
                 book_callback,
+                cancel_callback,
                 send_offer,
                 transfer_to_human,
                 update_lead,
@@ -89,13 +91,21 @@ class QualifierAgent(Agent):
         )
 
     @function_tool()
-    async def transfer_to_sales(self, context: RunContext) -> SalesAgent:
+    async def transfer_to_sales(self, context: RunContext) -> SalesAgent | dict:
         """Übergibt das Gespräch an die Vertriebs-Kollegin (SalesAgent).
 
-        Nutze das, sobald die Firma Interesse zeigt: konkrete Fragen zu Paketen
-        oder Preisen oder eine klare Kaufabsicht. Nicht bei Ablehnung und nicht
-        bei Sperrlisten-Eintrag nutzen.
+        Nutze das erst, nachdem die Firma identifiziert und die Sperrlisten-Prüfung
+        für diese Firma abgeschlossen ist (check_do_not_call) und die Firma
+        Interesse zeigt: konkrete Fragen zu Paketen oder Preisen oder eine klare
+        Kaufabsicht. Der Code verweigert die Übergabe sonst mit einem Fehler-Fakt
+        (Issue #9) — dann fehlen Firma oder Prüfung noch. Nicht bei Ablehnung
+        und nicht bei Sperrlisten-Eintrag nutzen.
         """
+        refusal = core.guard_sales_transfer(context.userdata)
+        if refusal is not None:
+            # Kein Agent-Return → das SDK führt keinen Handoff aus; das Modell
+            # erhält die Fakten und holt Firma/Prüfung nach.
+            return refusal
         # Nur die Gesprächs-Turns mitgeben, nicht die alten Instructions.
         return SalesAgent(chat_ctx=self.chat_ctx.copy(exclude_instructions=True))
 
@@ -137,7 +147,11 @@ class QualifierAgentBs(Agent):
         await self.session.generate_reply(instructions=prompts_bs.QUALIFIER_ON_ENTER)
 
     @function_tool(name="transfer_to_sales", description=prompts_bs.TRANSFER_TO_SALES_DESC)
-    async def transfer_to_sales(self, context: RunContext) -> SalesAgentBs:
+    async def transfer_to_sales(self, context: RunContext) -> SalesAgentBs | dict:
         """Handoff an die bosnische Verkaufsvariante (Text siehe Decorator)."""
+        refusal = core.guard_sales_transfer(context.userdata)
+        if refusal is not None:
+            # Kein Agent-Return → kein Handoff, Fakten gehen ans Modell (Issue #9).
+            return refusal
         # Nur die Gesprächs-Turns mitgeben, nicht die alten Instructions.
         return SalesAgentBs(chat_ctx=self.chat_ctx.copy(exclude_instructions=True))
