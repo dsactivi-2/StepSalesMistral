@@ -27,6 +27,10 @@ jobs:
           python-version: "3.13"
       - name: Abhängigkeiten installieren (aus uv.lock)
         run: uv sync --frozen
+      # Python-Regeln (ruff) – spiegelt den externen Mac-Check; ruff liegt
+      # in den Dev-Dependencies und ist über uv.lock gepinnt.
+      - name: Python-Regeln (ruff)
+        run: uv run ruff check src tests
       # Nur die Logik-Tests: keine Credentials nötig, keine Kosten.
       # Die Turn-Tests (tests/agent) brauchen LIVEKIT-Secrets und verursachen
       # LLM-Kosten – die können später als separater Job mit Repo-Secrets

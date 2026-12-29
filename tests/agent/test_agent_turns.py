@@ -9,12 +9,10 @@ Assertion-Muster aus den Docs (/testing/unit-tests/):
 Voraussetzung: LIVEKIT_API_KEY / LIVEKIT_API_SECRET in .env (sonst Skip).
 """
 import pytest
-from livekit.agents import AgentSession
+from conftest import last_assistant_message, make_session, requires_credentials
 
 from telesales.agents import QualifierAgent, SalesAgent
 from telesales.state import LeadState
-
-from conftest import last_assistant_message, make_session, requires_credentials
 
 pytestmark = [pytest.mark.asyncio, requires_credentials]
 

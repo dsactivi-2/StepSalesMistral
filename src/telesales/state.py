@@ -49,6 +49,7 @@ class LeadState:
 
     # Code-owned:
     do_not_call: bool = False
+    dnc_company: str | None = None  # normalisierter Firmenname, zu dem der Flag gehört
     human_requested: bool = False
     human_request_reason: str | None = None
     offer_sent_to: str | None = None
@@ -74,6 +75,7 @@ class LeadState:
             "hiring_volume": self.hiring_volume,
             "interest_level": self.interest_level,
             "do_not_call": self.do_not_call,
+            "dnc_company": self.dnc_company,
             "callback_at": self.callback_at,
             "offer_sent_to": self.offer_sent_to,
             "offer_package": self.offer_package,

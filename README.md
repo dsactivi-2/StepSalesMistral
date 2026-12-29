@@ -25,6 +25,8 @@ verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
 | `src/telesales/tools.py` | Dünne `@function_tool`-Wrapper um `core.py`; Docstrings = Tool-Beschreibungen mit When-to-use |
 | `src/telesales/agents.py` | `QualifierAgent` → (Handoff) → `SalesAgent`; jeder Agent nur mit seinen Tools/Instructions |
 | `src/telesales/prompts.py` | Alle Texte: Voice-Instructions pro Phase + `BACKEND_INSTRUCTIONS` (GPT-Live-Split) |
+| `src/telesales/prompts_bs.py` | Bosnische Texte – Spiegel von prompts.py (gleiche Konstantennamen) |
+| `src/telesales/i18n.py` | Sprach-Auswahl `get_prompts(lang)` – expliziter Parameter, kein globaler Sprach-Zustand |
 | `src/telesales/main.py` | Entrypoint: `AgentServer`, `DuplexModel`-Verdrahtung, Session-Start |
 | `src/agent.py` | Dünner CLI-Einstieg — die LiveKit-CLI sucht standardmäßig u. a. unter `src/agent.py`; importiert aus `telesales.main` |
 | `tests/test_core.py` | Reine Logik-Tests — laufen ohne LiveKit und ohne LLM |
@@ -36,6 +38,30 @@ verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
 ausschließlich aus dem Katalog; Verkaufs-Tools refusieren bei `do_not_call`;
 Buchungen nur mit code-vergebener Proposal-ID und nur in der Zukunft;
 Lead-Updates ändern nur benannte Felder (Omission preserves).
+
+## Sprachvarianten (de / bs)
+
+Der gleiche Agent existiert in zwei Sprachen. **Best Practice (geprüft gegen
+LiveKit-Docs):** explizites Dispatch über `agent_name` – und SDK-Limit: nur
+EINE `rtc_session` pro Prozess (livekit-agents 1.9.7, verifiziert). Deshalb
+läuft jede Sprache als **eigener Worker** mit eigener Umgebung:
+
+```bash
+lk agent dev                            # Terminal 1: Deutsch (Dispatch-Name: stellenanzeigen-telesales)
+TELESALES_LANGUAGE=bs lk agent dev      # Terminal 2: Bosnisch (Dispatch-Name: stellenanzeigen-telesales-bs)
+```
+
+- **Texte:** `prompts.py` (de) / `prompts_bs.py` (bs), Auswahl über
+  `i18n.get_prompts(lang)` – expliziter Parameter, keine globalen
+  Sprach-Variablen (Vermischung ausgeschlossen).
+- **Logik** (`core.py`) und **State** (`LeadState`) bleiben gemeinsam – sprachneutral.
+- **Tools:** deutsche Wrapper + bosnische Wrapper (`build_*_bs()` in `tools.py`),
+  identische Tool-Namen, sprachspezifische Beschreibungen.
+- **Stimme:** `TELESALES_VOICE` (de) / `TELESALES_VOICE_BS` (bs). **Die Docs
+  listen keine Sprachunterstützung pro GPT-Live-Stimme – bosnische Qualität
+  per Hörtest in `lk agent console` verifizieren.**
+- **Tests:** `tests/agent/test_agent_bs.py` (3 Turn-Tests) · Szenarien:
+  `scenarios.bs.yaml` (2 Szenarien, eigener Lauf).
 
 ## Schnellstart
 
@@ -58,7 +84,9 @@ lk agent console           # Terminal 2: mit dem Agenten sprechen
 ```bash
 uv run pytest tests/test_core.py   # Logik: deterministisch, keine Kosten
 uv run pytest tests/agent          # Turn-Tests: LLM via Inference (geringe Kosten)
-lk agent simulate text --scenarios scenarios.yaml   # Ganzgespräche, Judge-bewertet
+uv run pytest tests/agent/test_agent_bs.py   # bosnische Turn-Tests (3)
+lk agent simulate text --scenarios scenarios.yaml       # Ganzgespräche, Judge-bewertet
+lk agent simulate text --scenarios scenarios.bs.yaml    # bosnische Ganzgespräche (Worker mit TELESALES_LANGUAGE=bs)
 ```
 
 Die Scenario-IDs ergänzt der CLI beim ersten Simulations-Lauf in place
@@ -72,6 +100,9 @@ Die Scenario-IDs ergänzt der CLI beim ersten Simulations-Lauf in place
 | `TELESALES_MODEL` | `openai/gpt-live-1.1` | GPT-Live-Modell. `openai/gpt-live-1` ist laut Docs **deprecated** (Abschaltung 2027-06-01) |
 | `TELESALES_VOICE` | `marin` | Voice des GPT-Live-Modells |
 | `TELESALES_BACKEND_MODEL` | `gpt-5.6-luna` | Backend-Responses-Modell (Reasoning + Tool-Calls) |
+| `TELESALES_LANGUAGE` | `de` | `de` oder `bs` – Sprachvariante pro Worker (SDK: eine rtc_session pro Prozess) |
+| `TELESALES_AGENT_NAME` | automatisch | Dispatch-Name überschreiben (Default: `stellenanzeigen-telesales` bzw. `...-bs`) |
+| `TELESALES_VOICE_BS` | `marin` | Stimme der bosnischen Variante (Hörtest nötig, Docs ohne Sprach-Angaben) |
 
 ## GPT-Live-Besonderheiten (aus den Docs verifiziert)
 
