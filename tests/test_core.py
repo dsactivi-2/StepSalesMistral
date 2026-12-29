@@ -6,8 +6,6 @@ Validierungen, Omission-preserves.
 """
 from datetime import datetime, timezone
 
-import pytest
-
 from telesales import core
 from telesales.state import LeadState
 

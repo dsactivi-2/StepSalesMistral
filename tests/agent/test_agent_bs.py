@@ -5,10 +5,9 @@ Gleiche Assertion-Muster wie die de-Tests; Judge-Intents auf Deutsch
 Voraussetzung: LIVEKIT_API_KEY / LIVEKIT_API_SECRET in .env (sonst Skip).
 """
 import pytest
+from conftest import requires_credentials
 
 from telesales.agents import QualifierAgentBs, SalesAgentBs
-
-from conftest import requires_credentials
 
 pytestmark = [pytest.mark.asyncio, requires_credentials]
 

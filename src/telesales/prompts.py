@@ -20,7 +20,7 @@ AGENT_NAME = "Lena"
 # Wörtlich zu sprechende Pflicht-Ansage (KI-Kennzeichnung zu Gesprächsbeginn).
 AI_DISCLOSURE = "Ich bin ein KI-Assistent und kein Mensch."
 
-_SHARED_RULES = f"""
+_SHARED_RULES = """
 SPRACHREGELN (immer):
 - Antworte kurz: ein bis zwei Sätze pro Turn. Keine Monologe, keine Listen am Telefon.
 - Du sprichst Deutsch. Bleib freundlich, professionell und direkt.
