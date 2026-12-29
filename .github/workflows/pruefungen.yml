@@ -1,0 +1,35 @@
+name: Prüfungen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  logik-tests:
+    # Der Job-Name ist der Check-Kontext in der Checks API. Er muss exakt dem
+    # Pflicht-Check "Prüfungen (Mac)" aus dem Ruleset "main-schutz (Standard)"
+    # entsprechen, sonst blockiert das Ruleset jeden Merge.
+    name: Prüfungen (Mac)
+    # "Mac" im Check-Namen ist eine Verpflichtung: Der Job läuft bewusst auf
+    # einem macOS-Runner (Graphify-Review-Thread auf PR #2). Öffentliche Repos
+    # nutzen macOS-Runner kostenlos.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # setup-uv vergibt keine floating Major-Tags – exakte Version pinnen.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - name: Abhängigkeiten installieren (aus uv.lock)
+        run: uv sync --frozen
+      # Nur die Logik-Tests: keine Credentials nötig, keine Kosten.
+      # Die Turn-Tests (tests/agent) brauchen LIVEKIT-Secrets und verursachen
+      # LLM-Kosten – die können später als separater Job mit Repo-Secrets
+      # ergänzt werden.
+      - name: Logik-Tests
+        run: uv run pytest tests/test_core.py -q
