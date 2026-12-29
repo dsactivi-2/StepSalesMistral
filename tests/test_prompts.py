@@ -85,3 +85,17 @@ def test_do_not_call_ist_kein_werkzeugfehler():
     bs = _all_texts(prompts_bs)
     assert 'Izuzetak "do_not_call"' in bs
     assert "invalid_email, do_not_call" not in bs
+
+
+def test_werkzeugfehler_ohne_interne_codes():
+    """Graphify-Thread prompts.py:127 (P3): Das Backend gibt Werkzeugfehler
+    anruferfreundlich weiter, ohne interne Fehlercodes an das Voice-Modell
+    zu reichen (das sie laut Sprechregeln nicht aussprechen darf)."""
+    from telesales import prompts, prompts_bs
+
+    de = _all_texts(prompts)
+    assert "nenne keine internen Fehlercodes" in de
+    assert "melde ihn sachlich weiter" not in de
+    bs = _all_texts(prompts_bs)
+    assert "ne navodi interne kodove grešaka" in bs
+    assert "proslijedi je objektivno" not in bs
