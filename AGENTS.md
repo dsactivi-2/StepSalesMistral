@@ -49,6 +49,7 @@ lk agent simulate text --scenarios scenarios.yaml   # kostet → Skill simulatio
 - **GPT-Live hat zwei Instruction-Sets** (ADR-0001): Voice-Modell (Agenten-Instructions) und Backend-Modell (`BACKEND_INSTRUCTIONS`). Prompt-Änderungen betreffen beide Schichten.
 - **Turn-Tests reihenfolge-unabhängig schreiben:** nach einer Antwort können noch Tool-Calls folgen — den Helfer `last_assistant_message()` aus `tests/agent/conftest.py` benutzen, nicht `expect[-1]`.
 - **LiveKit-Fakten nachschlagen statt raten:** vor LiveKit-Code `lk docs search "<thema>"` nutzen, CLI-Flags gegen `--help` prüfen. SDK und Docs ändern sich schnell.
+- **Graphify MCP (Claude Code):** Für dieses Projekt in `~/.claude.json` als HTTP-Server `graphify` (`https://api.graphify.com/mcp`) hinterlegt. Auf einem neuen Rechner mit `claude mcp add --transport http graphify https://api.graphify.com/mcp` einrichten und danach OAuth mit `claude mcp login graphify` durchführen. Die Tools gelten nur in Claude Code, nicht automatisch in Vibe.
 - **Schwer umkehrbare Entscheidungen als ADR** in `docs/adr/` festhalten (fortlaufende Nummer, Dateiname mit Slug, kurz: Kontext, Entscheidung, Begründung).
 - Nach Prompt-/Tool-Änderungen: Tests laufen lassen und betroffene Szenarien in `scenarios.yaml` mitprüfen (Ablauf: Skill `agent-anpassen`).
 
