@@ -13,7 +13,10 @@ jobs:
     # Pflicht-Check "Prüfungen (Mac)" aus dem Ruleset "main-schutz (Standard)"
     # entsprechen, sonst blockiert das Ruleset jeden Merge.
     name: Prüfungen (Mac)
-    runs-on: ubuntu-latest
+    # "Mac" im Check-Namen ist eine Verpflichtung: Der Job läuft bewusst auf
+    # einem macOS-Runner (Graphify-Review-Thread auf PR #2). Öffentliche Repos
+    # nutzen macOS-Runner kostenlos.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
