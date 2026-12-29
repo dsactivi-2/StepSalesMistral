@@ -1,0 +1,14 @@
+# Secrets – NIEMALS committen (.env enthält LiveKit-Credentials)
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# macOS
+.DS_Store
