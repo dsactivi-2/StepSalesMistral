@@ -46,6 +46,8 @@ lk agent simulate text --scenarios scenarios.yaml   # kostet → Skill simulatio
 
 ## Git
 
+`main` ist durch das Ruleset „main-schutz (Standard)" geschützt: Änderungen gehen über einen **Feature-Branch + Pull Request**, direkte Pushes auf `main` werden abgelehnt. Vor dem Merge muss der Pflicht-Check **„Prüfungen (Mac)"** grün sein — das ist die GitHub Action in `.github/workflows/pruefungen.yml`, die die Logik-Tests (`tests/test_core.py`) ausführt.
+
 Commit-Nachrichten mit Trailer abschließen:
 
 ```text
