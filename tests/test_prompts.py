@@ -59,3 +59,29 @@ def test_sprachvarianten_spiegeln_konstanten():
     for name in PROMPT_KONSTANTEN:
         assert hasattr(prompts, name), f"de fehlt {name}"
         assert hasattr(prompts_bs, name), f"bs fehlt {name}"
+
+
+def test_qualifier_delegiert_still_ans_backoffice():
+    """Graphify-Thread prompts.py:44: kein Widerspruch „eigene Werkzeuge" vs.
+    „keine Werkzeuge" — die Prüfung wird werkzeug-agnostisch delegiert."""
+    from telesales import prompts, prompts_bs
+
+    de = _all_texts(prompts)
+    assert "delegierst du still ans Backoffice" in de
+    assert "eigenen Werkzeugen" not in de
+    bs = _all_texts(prompts_bs)
+    assert "delegiraj tiho backofficeu" in bs
+    assert "svojim alatima" not in bs
+
+
+def test_do_not_call_ist_kein_werkzeugfehler():
+    """Graphify-Thread prompts.py:30: do_not_call ist ein fachliches Ergebnis,
+    kein Fehler — keine „gerade nicht möglich"-Meldung an gesperrte Anrufer."""
+    from telesales import prompts, prompts_bs
+
+    de = _all_texts(prompts)
+    assert 'Ausnahme "do_not_call"' in de
+    assert "invalid_email, do_not_call" not in de
+    bs = _all_texts(prompts_bs)
+    assert 'Izuzetak "do_not_call"' in bs
+    assert "invalid_email, do_not_call" not in bs

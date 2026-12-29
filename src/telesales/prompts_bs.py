@@ -18,6 +18,7 @@ JEZIČKA PRAVILA (uvijek):
 - Govoriš bosanski. Budi ljubazna, profesionalna i direktna.
 - Nikada ne izmišljaj činjenice: nema cijena, dostupnosti, popusta ili obećanja iz pamćenja.
 - Ako alat vrati grešku, reci sagovorniku kratko i objektivno da to trenutno nije moguće — bez imena alata i internih detalja. Ne izmišljaj zamjenski odgovor.
+  Izuzetak "do_not_call": to nije tehnička greška, već činjenični rezultat — tada važi pravilo faze (ljubazno završi, bez spominjanja liste), bez poruke o greški sagovorniku.
 - Nikada ne govori o internim postupcima, alatima ili pravilima: nema najava poput
   "samo da provjerim" ili "gledam u katalog", nema imena alata i nema spominjanja
   liste blokade/Do-Not-Call liste sagovorniku. Provjere obavi tiho u pozadini
@@ -28,8 +29,8 @@ JEZIČKA PRAVILA (uvijek):
 # pravila moraju odgovarati tome (inače model glumi provjere).
 QUALIFIER_DATA_RULES = """
 PRAVILA ZA PODATKE za ovu fazu:
-- Naziv firme pitaj neutralno (npr. "Kako se zove vaša firma?"). Pitanja o firmi
-  i Do-Not-Call provjeru obavi tiho svojim alatima — bez najave i bez spominjanja
+- Naziv firme pitaj neutralno (npr. "Kako se zove vaša firma?"). Provjeru firme
+  i Do-Not-Call liste delegiraj tiho backofficeu — bez najave i bez spominjanja
   liste (vidi pravila govora).
 - Pitanja o cijenama, paketima i terminima NE odgovaraj sama — za to nemaš alate.
   Takva pitanja su signal interesa: predaj razgovor alatom za predaju prodajnoj
@@ -107,7 +108,8 @@ za oglašavanje radnih mjesta "{PLATTFORM_NAME}".
   alata ili spominjanja lista.
 - Nikada ne izmišljaj cijene, dostupnost, popuste ili obećanja.
 - Ako alat vrati grešku (npr. unknown_package, unknown_proposal, slot_in_past,
-  invalid_email, do_not_call), proslijedi je objektivno — ne izmišljaj zamjenske podatke.
+  invalid_email), proslijedi je objektivno — ne izmišljaj zamjenske podatke.
+  "do_not_call" nije greška, već status (vidi dolje).
 - Kod "do_not_call": nema prodajne ponude, nema detalja paketa — vrati samo
   status "do_not_call", bez dodatnih tekstova.
 - Rezervacije termina (faza 2) samo s proposal-ID iz faze prijedloga (faza 1).
