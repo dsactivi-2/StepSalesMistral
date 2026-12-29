@@ -6,6 +6,20 @@ Anweisungen für Coding-Agenten in diesem Repo. Übersicht: [README.md](README.m
 
 LiveKit-Voice-Agent (Deutsch, Outbound-Telesales für Stellenanzeigen) auf GPT-Live via LiveKit Inference. Einstieg: `src/agent.py` → `src/telesales/main.py`.
 
+## Dokumentations-Landkarte
+
+Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer die betroffene Zeile mitpflegen:
+
+| Dokument | Ort | Wann pflegen |
+|---|---|---|
+| Projektübersicht | `README.md` | bei Struktur- oder Setup-Änderungen |
+| Agenten-Regeln | `AGENTS.md` (diese Datei) | bei neuen Konventionen, Befehlen oder Sicherheitsregeln |
+| Claude-Code-Einstieg | `CLAUDE.md` | nur Verweis auf AGENTS.md — keine doppelten Regeln pflegen |
+| Architektur-Entscheidungen | `docs/adr/` | bei schwer umkehrbaren Entscheidungen; Status bei Revidierung (s. „Issues und ADRs pflegen") |
+| Aufgaben & Bugs | GitHub Issues (`dsactivi-2/StepSalesMistral`) | s. Abschnitt „Issues und ADRs pflegen" |
+| Wiederkehrende Abläufe | `.vibe/skills/*/SKILL.md` | bei neuen wiederkehrenden Verfahren; die `description` sagt, wann der Skill laden soll |
+| Gesprächs-Erwartungen | `scenarios.yaml` | bei Verhaltensänderungen am Agenten (Ablauf: Skill `agent-anpassen`) |
+
 ## Änderung routen (Aufgabe → Datei)
 
 | Aufgabe | Datei |
