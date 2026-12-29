@@ -115,24 +115,37 @@ def lookup_company(company_name: str) -> dict:
 def check_do_not_call(state: LeadState, company_name: str) -> dict:
     """Sperrlisten-Prüfung. Setzt state.do_not_call (Code-owned).
 
-    Unbekannte Firma = keine Information: ein vorhandener do_not_call-Flag
-    wird dabei NICHT gelöscht (unknown ist nicht „sauber"). Nur eine bekannte
-    Firma mit negativem CRM-Eintrag setzt den Flag auf False.
+    Der Flag gehört immer zu einer Firma (state.dnc_company, normalisiert):
+    - Bekannte Firma: autoritative CRM-Antwort, setzt Firma + Flag neu.
+    - Unbekannte Firma, gleiche wie zuletzt geprüft: keine neue Information,
+      vorhandener Flag bleibt (unknown ist nicht „sauber").
+    - Unbekannte, ANDERE Firma: der alte Flag gehört nicht zu ihr – er wird
+      nicht übertragen (Graphify-Review PR #4), die neue Firma startet ohne
+      Sperre und wird als aktuelle Lead-Firma geführt.
     """
-    entry = CRM_STUB.get(_norm(company_name))
-    if entry is None:
-        state.company_name = state.company_name or company_name
+    norm = _norm(company_name)
+    entry = CRM_STUB.get(norm)
+    if entry is not None:
+        state.company_name = entry["company_name"]
+        state.dnc_company = norm
+        state.do_not_call = bool(entry["do_not_call"])
         return {
             "company_name": state.company_name,
             "do_not_call": state.do_not_call,
-            "known": False,
+            "known": True,
         }
-    state.company_name = entry["company_name"]
-    state.do_not_call = bool(entry["do_not_call"])
+
+    if state.dnc_company == norm:
+        effective = state.do_not_call  # gleiche Firma: Flag behalten
+    else:
+        state.company_name = company_name
+        state.dnc_company = norm
+        state.do_not_call = False  # andere Firma: alter Flag wird nicht übertragen
+        effective = False
     return {
         "company_name": state.company_name,
-        "do_not_call": state.do_not_call,
-        "known": True,
+        "do_not_call": effective,
+        "known": False,
     }
 
 

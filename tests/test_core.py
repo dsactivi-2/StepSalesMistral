@@ -31,16 +31,29 @@ def test_dnc_check_clears_flag_for_normal_company():
     assert state.do_not_call is False
 
 
-def test_unknown_company_preserves_existing_dnc_flag():
-    """Unbekannte Firma darf einen gesetzten Sperr-Flag nicht löschen.
-
-    unknown ist keine Information und damit nicht „sauber“ – nur ein
-    bekannter negativer CRM-Eintrag darf den Flag auf False setzen.
-    """
-    state = LeadState(do_not_call=True)
-    result = core.check_do_not_call(state, "Unbekannte Firma GmbH")
+def test_unknown_same_company_preserves_dnc_flag():
+    """Gleiche unbekannte Firma erneut geprüft: Flag bleibt (keine neue Info)."""
+    state = LeadState(
+        company_name="Finale GmbH", dnc_company="finale gmbh", do_not_call=True
+    )
+    result = core.check_do_not_call(state, "Finale GmbH")
     assert result["known"] is False
+    assert result["do_not_call"] is True
     assert state.do_not_call is True
+
+
+def test_unknown_other_company_does_not_inherit_dnc_flag():
+    """Graphify-Befund PR #4: Flag darf nicht auf eine andere Firma übertragen werden."""
+    state = LeadState()
+    core.check_do_not_call(state, "Sperrlisten AG")  # bekannt, gesperrt
+    assert state.do_not_call is True
+
+    result = core.check_do_not_call(state, "Neue Unbekannte GmbH")
+    assert result["known"] is False
+    assert result["do_not_call"] is False  # alter Flag gehört nicht zu ihr
+    assert state.do_not_call is False
+    assert state.dnc_company == "neue unbekannte gmbh"
+    assert state.company_name == "Neue Unbekannte GmbH"
 
 
 def test_sales_tools_refuse_when_do_not_call():
