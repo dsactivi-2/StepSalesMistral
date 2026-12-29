@@ -36,4 +36,4 @@ jobs:
       # LLM-Kosten – die können später als separater Job mit Repo-Secrets
       # ergänzt werden.
       - name: Logik-Tests
-        run: uv run pytest tests/test_core.py tests/test_prompts.py -q
+        run: uv run pytest tests/test_core.py tests/test_prompts.py tests/agent/test_transfer_guard.py -q

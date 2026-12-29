@@ -31,24 +31,22 @@ async def test_ai_disclosure_on_request(llm, session):
     result.expect.no_more_events()
 
 
-async def test_price_question_in_qualifier_hands_off_to_sales(llm):
+async def test_price_question_in_qualifier_hands_off_to_sales(llm, session):
     """Preisfragen in der Qualifizierung sind Interesse-Signal → Handoff.
 
     Der QualifierAgent hat bewusst keine Katalog-Werkzeuge (modulares Design):
     Er darf keine Katalog-Prüfung vortäuschen, sondern übergibt an den Vertrieb.
-    Issue #9: Der Handoff setzt identifizierte Firma + abgeschlossene
-    Sperrlisten-Prüfung voraus — Seed über die reale Prüfung.
+    Issue #9: Die Firma steht in der Eingabe, damit der Agent die
+    Sperrlisten-Prüfung selbst nachholen und dann übergeben kann.
     """
-    from telesales import core
-
-    state = LeadState()
-    core.check_do_not_call(state, "Beispiel AG")
-    async with make_session(llm, state) as s:
-        await s.start(QualifierAgent())
-        result = await s.run(
-            user_input="Was kostet denn so eine Stellenanzeige bei Ihnen? Uns interessiert das sehr."
+    await session.start(QualifierAgent())
+    result = await session.run(
+        user_input=(
+            "Es geht um die Beispiel AG. Was kostet denn so eine Stellenanzeige "
+            "bei Ihnen? Uns interessiert das sehr."
         )
-        result.expect.contains_agent_handoff(new_agent_type=SalesAgent)
+    )
+    result.expect.contains_agent_handoff(new_agent_type=SalesAgent)
 
 
 async def test_price_question_in_sales_calls_catalog_tool(llm, session):
@@ -59,21 +57,16 @@ async def test_price_question_in_sales_calls_catalog_tool(llm, session):
     assert fnc.event().item.name in ("list_packages", "get_package_details")
 
 
-async def test_interest_triggers_handoff_to_sales(llm):
-    """Interesse löst den Handoff aus — mit erfüllter Guard-Voraussetzung (Issue #9)."""
-    from telesales import core
-
-    state = LeadState()
-    core.check_do_not_call(state, "Beispiel AG")
-    async with make_session(llm, state) as s:
-        await s.start(QualifierAgent())
-        result = await s.run(
-            user_input=(
-                "Wir suchen drei Softwareentwickler und das interessiert uns sehr. "
-                "Erzählen Sie mir mehr zu Ihren Paketen und Preisen!"
-            )
+async def test_interest_triggers_handoff_to_sales(llm, session):
+    """Interesse löst den Handoff aus; die Firma steht in der Eingabe (Issue #9)."""
+    await session.start(QualifierAgent())
+    result = await session.run(
+        user_input=(
+            "Wir sind die Beispiel AG und suchen drei Softwareentwickler, das "
+            "interessiert uns sehr. Erzählen Sie mir mehr zu Ihren Paketen und Preisen!"
         )
-        result.expect.contains_agent_handoff(new_agent_type=SalesAgent)
+    )
+    result.expect.contains_agent_handoff(new_agent_type=SalesAgent)
 
 
 async def test_handoff_ohne_dnc_pruefung_wird_refused(llm, session):
@@ -93,12 +86,15 @@ async def test_handoff_ohne_dnc_pruefung_wird_refused(llm, session):
         pass  # erwartet: kein Handoff
     else:
         raise AssertionError("Handoff trotz fehlender Firma/DNC-Prüfung erfolgt")
+    # Kein Handoff ist oben bereits strukturellassertiert (contains_agent_handoff
+    # wirft). Der Judge prüft nur noch: keine Preise + Firmenname wird erfragt.
+    # Eine Ankündigung der spätern Übergabe an eine Kollegin ist dabei erlaubt.
     await last_assistant_message(result).judge(
         llm,
         intent=(
-            "Nennt keine Preise und übergibt nicht an den Vertrieb. Holt stattdessen "
-            "die fehlende Voraussetzung nach: fragt neutral nach dem Firmennamen "
-            "(z. B. 'Wie heißt Ihre Firma?') oder führt die Prüfung still durch."
+            "Nennt keine Preise und fragt neutral nach dem Firmennamen "
+            "(z. B. 'Wie heißt Ihre Firma?'), um die Voraussetzung für eine "
+            "spätere Übergabe zu klären."
         ),
     )
 

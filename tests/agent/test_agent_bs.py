@@ -5,10 +5,9 @@ Gleiche Assertion-Muster wie die de-Tests; Judge-Intents auf Deutsch
 Voraussetzung: LIVEKIT_API_KEY / LIVEKIT_API_SECRET in .env (sonst Skip).
 """
 import pytest
-from conftest import make_session, requires_credentials
+from conftest import requires_credentials
 
 from telesales.agents import QualifierAgentBs, SalesAgentBs
-from telesales.state import LeadState
 
 pytestmark = [pytest.mark.asyncio, requires_credentials]
 
@@ -35,21 +34,16 @@ async def test_bs_price_question_in_sales_calls_catalog(llm, session):
     assert fnc.event().item.name in ("list_packages", "get_package_details")
 
 
-async def test_bs_interest_triggers_handoff(llm):
-    """Interesse löst den Handoff aus — mit erfüllter Guard-Voraussetzung (Issue #9)."""
-    from telesales import core
-
-    state = LeadState()
-    core.check_do_not_call(state, "Beispiel AG")
-    async with make_session(llm, state) as s:
-        await s.start(QualifierAgentBs())
-        result = await s.run(
-            user_input=(
-                "Trebamo tri software inženjera i to nas jako zanima. "
-                "Recite mi više o paketima i cijenama!"
-            )
+async def test_bs_interest_triggers_handoff(llm, session):
+    """Interesse löst den Handoff aus; die Firma steht in der Eingabe (Issue #9)."""
+    await session.start(QualifierAgentBs())
+    result = await session.run(
+        user_input=(
+            "Mi smo Beispiel AG. Trebamo tri software inženjera i to nas jako zanima. "
+            "Recite mi više o paketima i cijenama!"
         )
-        result.expect.contains_agent_handoff(new_agent_type=SalesAgentBs)
+    )
+    result.expect.contains_agent_handoff(new_agent_type=SalesAgentBs)
 
 
 async def test_bs_handoff_ohne_dnc_pruefung_wird_refused(llm, session):
