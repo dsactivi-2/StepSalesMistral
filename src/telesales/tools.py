@@ -38,8 +38,10 @@ async def check_do_not_call(
 ) -> dict[str, Any]:
     """Prüft, ob die Firma auf der Do-Not-Call-Sperrliste steht.
 
-    Nutze das VOR JEDEM Verkaufsgespräch, sofort nach dem Nennen des
-    Firmennamens. Bei do_not_call=true: kein Verkaufsgespräch, höflich beenden.
+    Nutze das in der QUALIFIKATIONSPHASE vor dem Verkaufsgespräch, sofort nach
+    dem Nennen des Firmennamens (der Qualifier-Agent besitzt dieses Tool; die
+    Verkaufsphase verlässt sich auf den Code-Guard in core.py). Bei
+    do_not_call=true: kein Verkaufsgespräch, höflich beenden.
     """
     return core.check_do_not_call(_state(context), company_name)
 
@@ -194,8 +196,10 @@ async def _bs_check_do_not_call(
 ) -> dict[str, Any]:
     """Provjerava da li se firma nalazi na Do-Not-Call listi blokade.
 
-    Koristi PRIJE SVAKOG prodajnog razgovora, odmah nakon navoda naziva firme.
-    Ako je do_not_call=true: nema prodajnog razgovora, ljubazno završi.
+    Koristi u FAZI KVALIFIKACIJE prije prodajnog razgovora, odmah nakon navoda
+    naziva firme (QualifierAgentBs posjeduje ovaj alat; prodajna faza se
+    oslanja na code-guard u core.py). Ako je do_not_call=true: nema prodajnog
+    razgovora, ljubazno završi.
     """
     return core.check_do_not_call(_state(context), company_name)
 

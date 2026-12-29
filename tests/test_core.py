@@ -33,6 +33,18 @@ def test_dnc_check_clears_flag_for_normal_company():
     assert state.do_not_call is False
 
 
+def test_unknown_company_preserves_existing_dnc_flag():
+    """Unbekannte Firma darf einen gesetzten Sperr-Flag nicht löschen.
+
+    unknown ist keine Information und damit nicht „sauber“ – nur ein
+    bekannter negativer CRM-Eintrag darf den Flag auf False setzen.
+    """
+    state = LeadState(do_not_call=True)
+    result = core.check_do_not_call(state, "Unbekannte Firma GmbH")
+    assert result["known"] is False
+    assert state.do_not_call is True
+
+
 def test_sales_tools_refuse_when_do_not_call():
     state = LeadState(do_not_call=True)
     assert core.list_packages(state)["error"] == "do_not_call"

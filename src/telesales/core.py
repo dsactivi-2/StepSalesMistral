@@ -113,11 +113,27 @@ def lookup_company(company_name: str) -> dict:
 
 
 def check_do_not_call(state: LeadState, company_name: str) -> dict:
-    """Sperrlisten-Prüfung. Setzt state.do_not_call (Code-owned)."""
+    """Sperrlisten-Prüfung. Setzt state.do_not_call (Code-owned).
+
+    Unbekannte Firma = keine Information: ein vorhandener do_not_call-Flag
+    wird dabei NICHT gelöscht (unknown ist nicht „sauber"). Nur eine bekannte
+    Firma mit negativem CRM-Eintrag setzt den Flag auf False.
+    """
     entry = CRM_STUB.get(_norm(company_name))
-    state.company_name = entry["company_name"] if entry else company_name
-    state.do_not_call = bool(entry and entry["do_not_call"])
-    return {"company_name": state.company_name, "do_not_call": state.do_not_call}
+    if entry is None:
+        state.company_name = state.company_name or company_name
+        return {
+            "company_name": state.company_name,
+            "do_not_call": state.do_not_call,
+            "known": False,
+        }
+    state.company_name = entry["company_name"]
+    state.do_not_call = bool(entry["do_not_call"])
+    return {
+        "company_name": state.company_name,
+        "do_not_call": state.do_not_call,
+        "known": True,
+    }
 
 
 def update_lead(
