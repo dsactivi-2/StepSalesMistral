@@ -38,6 +38,11 @@ lk agent simulate text --scenarios scenarios.yaml   # kostet → Skill simulatio
 - **Schwer umkehrbare Entscheidungen als ADR** in `docs/adr/` festhalten (fortlaufende Nummer, Dateiname mit Slug, kurz: Kontext, Entscheidung, Begründung).
 - Nach Prompt-/Tool-Änderungen: Tests laufen lassen und betroffene Szenarien in `scenarios.yaml` mitprüfen (Ablauf: Skill `agent-anpassen`).
 
+## Issues und ADRs pflegen
+
+- **Aufgaben und Bugs als GitHub Issues führen** (Repo `dsactivi-2/StepSalesMistral`): neue Features, Fehler und größere Änderungen als Issue anlegen — mit Label (`bug`, `enhancement`, `dokumentation`) und einem prüfbaren Acceptance-Kriterium. Die Issue-Nummer in Branch-Namen und Commit-Nachrichten referenzieren; das Issue schließen, sobald der zugehörige PR gemergt ist. Vor neuer Arbeit offene Issues kurz sichten, damit nichts doppelt angelegt wird.
+- **ADRs aktiv pflegen** (`docs/adr/`): neue schwer umkehrbare Entscheidungen als neue Datei mit fortlaufender Nummer anlegen. Wird eine Entscheidung revidiert, den Status der alten ADR im Frontmatter auf `deprecated` oder `superseded by ADR-NNNN` setzen, statt sie still umzuschreiben. ADR-Änderungen im PR-Beschrieb erwähnen.
+
 ## Sicherheit
 
 - `.env` lokal halten und niemals committen (steht in `.gitignore`; Credentials bleiben auf der Maschine).
