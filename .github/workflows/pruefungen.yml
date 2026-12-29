@@ -13,7 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv vergibt keine floating Major-Tags – exakte Version pinnen.
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.13"
       - name: Abhängigkeiten installieren (aus uv.lock)
