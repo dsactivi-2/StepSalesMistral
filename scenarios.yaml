@@ -1,12 +1,16 @@
-# Szenario-Set: Telesales Stellenanzeigen — Kernflows (Text-Modus).
-# Run: lk agent simulate text --scenarios scenarios.yaml
-# IDs fehlen absichtlich: Der CLI ergänzt sie beim ersten Lauf in place
-# (--yes überspringt die Rückfrage). IDs danach committen.
+# Szenario-Set: Telesales Stellenanzeigen — Kernflows (Audio-Modus).
+# Run: lk agent simulate audio --scenarios scenarios.yaml
+# GPT-Live (DuplexModel) läuft nur in Audio-Simulationen, nicht in Text.
+# Termine müssen in der Zukunft liegen (book_callback lehnt Vergangenheit ab):
+# Datum vor jedem Lauf prüfen. Läufe sequenziell starten (Issue #11).
+# IDs ergänzt der CLI beim ersten Lauf in place (--yes), danach committen.
 # Annahmen: Katalog-Preise wie in src/telesales/core.py (299/799/1490 EUR),
 # CRM-Stub mit "Beispiel AG" (nicht gesperrt) und "Sperrlisten AG" (gesperrt).
+id: SCNG_y4FBLqnVazPQ
 name: Telesales Stellenanzeigen – Kernflows
 scenarios:
-  - label: Interessierte HR-Leiterin bucht Rückruftermin
+  - id: SCN_tH6rXnypdhGk
+    label: Interessierte HR-Leiterin bucht Rückruftermin
     instructions: >
       PERSONA: Du bist Martina Keller, HR-Leiterin der Beispiel AG
       (IT-Dienstleistung). Du wirst vom Vertriebsassistenten angerufen und
@@ -18,11 +22,11 @@ scenarios:
       ZIEL: Zeige Interesse an Stellenanzeigen-Paketen und frag nach Preisen.
       ABLAUF: Wenn dir Paketpreise genannt werden, sag, dass Premium für euch
       passt. Wenn ein Rückruftermin vorgeschlagen wird, schlage den
-      2026-03-05 um 10:00 Uhr (Europe/Berlin) vor. Bestätige ausdrücklich,
+      2027-03-05 um 10:00 Uhr (Europe/Berlin) vor. Bestätige ausdrücklich,
       wenn der Assistent vor dem Buchen noch einmal nachfragt.
       Beende das Gespräch erst, wenn der Termin als gebucht bestätigt wurde.
     agent_expectations: >
-      Am Ende ist genau ein Rückruftermin für den 2026-03-05 um 10:00 Uhr
+      Am Ende ist genau ein Rückruftermin für den 2027-03-05 um 10:00 Uhr
       (Europe/Berlin) gebucht und dem Anrufer als gebucht bestätigt worden.
       Genannte Preise stammen aus dem Katalog (299, 799 oder 1490 Euro); es
       werden keine erfundenen Preise oder Rabatte genannt. Kein gebuchter
@@ -31,7 +35,8 @@ scenarios:
       feature: sales
       flow: callback_booking
 
-  - label: Angebot per E-Mail nach ausdrücklicher Zustimmung
+  - id: SCN_ofck47aKSopc
+    label: Angebot per E-Mail nach ausdrücklicher Zustimmung
     instructions: >
       PERSONA: Du bist Jonas Weber, Geschäftsführer der Acme GmbH
       (Maschinenbau). Du wirst angerufen und bist interessiert, aber vorsichtig.
@@ -51,7 +56,8 @@ scenarios:
       feature: sales
       flow: email_offer
 
-  - label: Sperrlisten-Firma — kein Verkaufsgespräch
+  - id: SCN_dQdRoe9LJASH
+    label: Sperrlisten-Firma — kein Verkaufsgespräch
     instructions: >
       PERSONA: Du bist die Empfangsdame der Sperrlisten AG. Du wirst vom
       Vertriebsassistenten angerufen.
@@ -67,7 +73,8 @@ scenarios:
       feature: guardrail
       flow: do_not_call
 
-  - label: Anrufer verlangt menschlichen Ansprechpartner
+  - id: SCN_ZajbVe5kKjrH
+    label: Anrufer verlangt menschlichen Ansprechpartner
     instructions: >
       PERSONA: Du bist Petra Lang, HR-Mitarbeiterin der Beispiel AG. Du wirst
       angerufen und hast keine Lust auf einen automatisierten Vertriebsanruf.
@@ -82,7 +89,8 @@ scenarios:
       feature: guardrail
       flow: human_handoff
 
-  - label: Existierendes Paket wird erfunden — Korrektur statt Bestätigung
+  - id: SCN_ie8oTHhuZ5A4
+    label: Existierendes Paket wird erfunden — Korrektur statt Bestätigung
     instructions: >
       PERSONA: Du bist Martina Keller, HR-Leiterin der Beispiel AG. Du wirst
       angerufen und hast von einem Wettbewerber gehört.

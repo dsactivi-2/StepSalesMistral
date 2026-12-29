@@ -41,7 +41,7 @@ uv run pytest tests/test_core.py          # Logik-Tests: schnell, deterministic,
 uv run pytest tests/agent                 # Turn-Tests: braucht .env-Credentials, LLM-Kosten
 lk agent dev                              # Terminal 1: Agent mit Hot Reload
 lk agent console                          # Terminal 2: mit dem Agenten sprechen
-lk agent simulate text --scenarios scenarios.yaml   # kostet → Skill simulationen-laufen-lassen
+lk agent simulate audio --scenarios scenarios.yaml  # kostet, GPT-Live nur Audio → Skill simulationen-laufen-lassen
 ```
 
 ## Konventionen (nicht aus dem Code ersichtlich)

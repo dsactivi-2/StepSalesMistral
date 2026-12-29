@@ -6,7 +6,7 @@ Validierungen liegen in core.py, nicht hier.
 """
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from livekit.agents import RunContext, function_tool
 
@@ -54,7 +54,8 @@ async def update_lead(
     hiring_needs: Annotated[str | None, "Gesuchte Positionen, z. B. 'Softwareentwickler'"] = None,
     hiring_volume: Annotated[int | None, "Anzahl der zu besetzenden Stellen"] = None,
     interest_level: Annotated[
-        str | None, "Interesse: 'unknown', 'low', 'medium' oder 'high'"
+        Literal["unknown", "low", "medium", "high"] | None,
+        "Interesse: nur 'unknown', 'low', 'medium' oder 'high'",
     ] = None,
 ) -> dict[str, Any]:
     """Aktualisiert die Lead-Fakten aus dem Gespräch.
@@ -157,7 +158,10 @@ async def transfer_to_human(
 async def log_call_outcome(
     context: RunContext,
     outcome: Annotated[
-        str,
+        Literal[
+            "qualified", "pitch", "callback_booked", "offer_sent",
+            "declined", "do_not_call", "human_handoff",
+        ],
         "Gesprächsergebnis: 'qualified', 'pitch', 'callback_booked', 'offer_sent', "
         "'declined', 'do_not_call' oder 'human_handoff'",
     ],
@@ -212,7 +216,8 @@ async def _bs_update_lead(
     hiring_needs: Annotated[str | None, "Tražene pozicije, npr. 'software inženjeri'"] = None,
     hiring_volume: Annotated[int | None, "Broj radnih mjesta koja se popunjavaju"] = None,
     interest_level: Annotated[
-        str | None, "Interes: 'unknown', 'low', 'medium' ili 'high'"
+        Literal["unknown", "low", "medium", "high"] | None,
+        "Interes: samo 'unknown', 'low', 'medium' ili 'high'",
     ] = None,
 ) -> dict[str, Any]:
     """Ažurira činjenice o leadu iz razgovora.
@@ -315,7 +320,10 @@ async def _bs_transfer_to_human(
 async def _bs_log_call_outcome(
     context: RunContext,
     outcome: Annotated[
-        str,
+        Literal[
+            "qualified", "pitch", "callback_booked", "offer_sent",
+            "declined", "do_not_call", "human_handoff",
+        ],
         "Ishod razgovora: 'qualified', 'pitch', 'callback_booked', 'offer_sent', "
         "'declined', 'do_not_call' ili 'human_handoff'",
     ],

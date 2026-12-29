@@ -85,8 +85,8 @@ lk agent console           # Terminal 2: mit dem Agenten sprechen
 uv run pytest tests/test_core.py   # Logik: deterministisch, keine Kosten
 uv run pytest tests/agent          # Turn-Tests: LLM via Inference (geringe Kosten)
 uv run pytest tests/agent/test_agent_bs.py   # bosnische Turn-Tests (3)
-lk agent simulate text --scenarios scenarios.yaml       # Ganzgespräche, Judge-bewertet
-lk agent simulate text --scenarios scenarios.bs.yaml    # bosnische Ganzgespräche (Worker mit TELESALES_LANGUAGE=bs)
+lk agent simulate audio --scenarios scenarios.yaml      # Ganzgespräche, Judge-bewertet (GPT-Live: nur Audio)
+TELESALES_LANGUAGE=bs lk agent simulate audio --scenarios scenarios.bs.yaml  # bosnische Ganzgespräche
 ```
 
 Die Scenario-IDs ergänzt der CLI beim ersten Simulations-Lauf in place

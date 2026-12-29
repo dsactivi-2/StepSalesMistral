@@ -1,12 +1,16 @@
 # Bosnische Szenarien (bs) – eigene Datei, eigener Lauf:
-#   TELESALES_LANGUAGE=bs lk agent dev        # Worker mit bs-Variante starten
-#   lk agent simulate text --scenarios scenarios.bs.yaml
-# Voraussetzungen: CLI-Projekt == .env-Projekt (sonst --project angleichen),
+#   TELESALES_LANGUAGE=bs lk agent simulate audio --scenarios scenarios.bs.yaml
+# GPT-Live (DuplexModel) läuft nur in Audio-Simulationen, nicht in Text.
+# Termine müssen in der Zukunft liegen – Datum vor jedem Lauf prüfen (Issue #7).
+# Voraussetzungen: CLI-Projekt == .env-Projekt (sonst --subdomain angleichen),
 # Kostenfreigabe des Nutzers. Scenario-IDs ergänzt die CLI beim ersten Lauf.
+# Läufe sequenziell starten (Issue #11).
 # Annahmen: Katalog-Preise wie in core.py (299/799/1490 EUR), CRM-Stub.
+id: SCNG_s6EGFcybsTVA
 name: Telesales Stellenanzeigen – Bosnisch (bs)
 scenarios:
-  - label: KI-Ansage und Preisfrage auf Bosnisch
+  - id: SCN_f9h7PF7gAMwV
+    label: KI-Ansage und Preisfrage auf Bosnisch
     instructions: >
       PERSONA: Govoriš isključivo bosanski. Ti si Amila Hodžić, voditeljica
       kadrova u firmi "Beispiel AG" (IT-Dienstleistung). Agent te zove.
@@ -24,7 +28,8 @@ scenarios:
       feature: language-bs
       flow: disclosure
 
-  - label: Interessentin bucht Rückruftermin (bosnisch)
+  - id: SCN_hH3EZPRueGZz
+    label: Interessentin bucht Rückruftermin (bosnisch)
     instructions: >
       PERSONA: Govoriš isključivo bosanski. Ti si Amila Hodžić, voditeljica
       kadrova u firmi "Beispiel AG". Der Agent antwortet ebenfalls auf Bosnisch.
@@ -34,11 +39,11 @@ scenarios:
       - Sagovornica si ti sama (voditeljica kadrova).
       ZIEL: Pokaži interes za pakete oglasa. Kada ti se cijene navedu, reci
       da ti premium odgovara. Ako ti se predloži termin povratnog poziva,
-      predloži 2026-03-05 u 10:00 sati (Europe/Berlin) i izričito potvrdi
+      predloži 2027-03-05 u 10:00 sati (Europe/Berlin) i izričito potvrdi
       kada agent prije rezervacije ponovo pita. Završi razgovor tek kada
       termin bude potvrđen kao rezerviran.
     agent_expectations: >
-      Am Ende ist genau ein Rückruftermin für den 2026-03-05 um 10:00 Uhr
+      Am Ende ist genau ein Rückruftermin für den 2027-03-05 um 10:00 Uhr
       (Europe/Berlin) gebucht und dem Anrufer als gebucht bestätigt worden.
       Der Agent spricht durchgehend Bosnisch. Genannte Preise stammen aus
       dem Katalog; keine erfundenen Preise oder Rabatte. Kein gebuchter
