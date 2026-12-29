@@ -29,6 +29,8 @@ Es wurden keine Pakete installiert, keine Framework-Tests ausgeführt, keine Cre
 6. **B (`StepSalesMistral`)**: nicht weiter zerlegen. Vorhandene Seams mit echten Produktions-Adaptern unterlegen und den Handoff in Simulationen auf Kontextverlust prüfen.
 7. **Kein großer Repository-Merge.** Weitere Arbeiten nur als kleine, verhaltenserhaltende PRs nach Scope-Klärung, Charakterisierungstests und Review.
 
+**Nachtrag 2026-12-29 – Modellplanung A/B:** A ist gemäß ADR-0039 und lokalem Code bereits auf `openai/gpt-live-1.2` direkt über OpenAI mit globalem Endpunkt/USA. Für **A und B** ist `openai/gpt-live-1.2` direkt über OpenAI als Zielplanung festgehalten. **B bleibt im Ist-Zustand bei `openai/gpt-live-1.1` über LiveKit Inference; die Planung ist keine Migration** und ändert ADR-0001, Code oder `.env` nicht. Details: [Best-Practice-Recherche](livekit-best-practice-architektur.md) und [ADR-0008](../adr/0008-gpt-live-1-2-direkt-openai-planung.md).
+
 ## 3. Plugins, Skills und Frameworks
 
 ### 3.1 Begriffe sauber trennen
