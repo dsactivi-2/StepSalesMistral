@@ -18,17 +18,18 @@ Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer 
 | Architektur-Entscheidungen | `docs/adr/` | bei schwer umkehrbaren Entscheidungen; Status bei Revidierung (s. „Issues und ADRs pflegen") |
 | Aufgaben & Bugs | GitHub Issues (`dsactivi-2/StepSalesMistral`) | s. Abschnitt „Issues und ADRs pflegen" |
 | Wiederkehrende Abläufe | `.vibe/skills/*/SKILL.md` | bei neuen wiederkehrenden Verfahren; die `description` sagt, wann der Skill laden soll |
-| Gesprächs-Erwartungen | `scenarios.yaml` | bei Verhaltensänderungen am Agenten (Ablauf: Skill `agent-anpassen`) |
+| Gesprächs-Erwartungen | `scenarios.yaml` (de), `scenarios.bs.yaml` (bs) | bei Verhaltensänderungen am Agenten (Ablauf: Skill `agent-anpassen`) |
 
 ## Änderung routen (Aufgabe → Datei)
 
 | Aufgabe | Datei |
 |---|---|
-| Namen, Texte, Gesprächsführung, Phasen-Regeln | `src/telesales/prompts.py` |
+| Namen, Texte, Gesprächsführung, Phasen-Regeln | `src/telesales/prompts.py` (de) / `prompts_bs.py` (bs) |
 | Preise, Pakete, Firmen-Daten, Sperrliste, Buchungs- und Validierungsregeln | `src/telesales/core.py` |
-| Neue Tools | Logik in `core.py`, Wrapper in `tools.py`, Registrierung in `agents.py` |
+| Neue Tools | Logik in `core.py`, de- + bs-Wrapper in `tools.py` (`build_*_bs()`), Registrierung in `agents.py` |
 | Workflow, Handoffs, Tool-Zuordnung je Phase | `src/telesales/agents.py` |
-| Modell, Stimme, Backend-Modell | `.env` (`TELESALES_MODEL`, `TELESALES_VOICE`, `TELESALES_BACKEND_MODEL`) |
+| Modell, Stimme, Backend-Modell | `.env` (`TELESALES_MODEL`, `TELESALES_VOICE`, `TELESALES_VOICE_BS`, `TELESALES_BACKEND_MODEL`) |
+| Sprachvariante starten | `TELESALES_LANGUAGE=bs lk agent dev` – eigener Worker pro Sprache (siehe `main.py`) |
 | Kompletter Änderungs-Ablauf | Skill `agent-anpassen` |
 | Simulationen | Skill `simulationen-laufen-lassen` |
 
@@ -47,6 +48,7 @@ lk agent simulate text --scenarios scenarios.yaml   # kostet → Skill simulatio
 
 - **Code owns State, Modell interpretiert** (ADR-0002): Regeln (Sperrliste, Preise, Buchung, Validierung) liegen in `core.py` und werden vom Code erzwungen, nie nur im Prompt erbeten. Tools in `tools.py` bleiben dünne Wrapper und liefern Fakten, keine Sätze; ihre Docstrings sagen, WANN sie zu nutzen sind.
 - **GPT-Live hat zwei Instruction-Sets** (ADR-0001): Voice-Modell (Agenten-Instructions) und Backend-Modell (`BACKEND_INSTRUCTIONS`). Prompt-Änderungen betreffen beide Schichten.
+- **SDK-Limit: eine `rtc_session` pro Prozess** (livekit-agents 1.9.7, gegen den installierten SDK verifiziert). Sprachvarianten laufen als **eigene Worker** mit `TELESALES_LANGUAGE` und eigenem Dispatch-Namen – niemals zwei Registrierungen im selben Prozess und keine globalen Sprach-Variablen (Vermischung vermeiden). Sprach-Texte: `prompts.py` (de) / `prompts_bs.py` (bs); Enum-Werte in Tool-Texten bleiben englisch (code-owned).
 - **Turn-Tests reihenfolge-unabhängig schreiben:** nach einer Antwort können noch Tool-Calls folgen — den Helfer `last_assistant_message()` aus `tests/agent/conftest.py` benutzen, nicht `expect[-1]`.
 - **LiveKit-Fakten nachschlagen statt raten:** vor LiveKit-Code `lk docs search "<thema>"` nutzen, CLI-Flags gegen `--help` prüfen. SDK und Docs ändern sich schnell.
 - **Graphify MCP (Claude Code):** Für dieses Projekt in `~/.claude.json` als HTTP-Server `graphify` (`https://api.graphify.com/mcp`) hinterlegt. Auf einem neuen Rechner mit `claude mcp add --transport http graphify https://api.graphify.com/mcp` einrichten und danach OAuth mit `claude mcp login graphify` durchführen. Die Tools gelten nur in Claude Code, nicht automatisch in Vibe.

@@ -9,10 +9,13 @@ from __future__ import annotations
 
 from livekit.agents import Agent, ChatContext, RunContext, function_tool
 
+from . import prompts_bs
 from .prompts import AI_DISCLOSURE, QUALIFIER_INSTRUCTIONS, SALES_INSTRUCTIONS
 from .state import LeadState
 from .tools import (
     book_callback,
+    build_qualifier_tools_bs,
+    build_sales_tools_bs,
     check_do_not_call,
     get_package_details,
     list_packages,
@@ -95,3 +98,46 @@ class QualifierAgent(Agent):
         """
         # Nur die Gesprächs-Turns mitgeben, nicht die alten Instructions.
         return SalesAgent(chat_ctx=self.chat_ctx.copy(exclude_instructions=True))
+
+
+# ── Bosnische Varianten (bs) ──────────────────────────────────────────────
+# Bewusst NICHT von den de-Klassen erben: eigene Instructions, eigene Tools,
+# eigenes on_enter. So können sich die Sprachvarianten nicht vermischen.
+# Fachlogik (core.py) und State (LeadState) bleiben gemeinsam genutzt.
+
+
+class SalesAgentBs(Agent):
+    """Bosnische Verkaufsphase: Pitch, Einwände, Abschluss (Termin/Angebot)."""
+
+    def __init__(self, chat_ctx: ChatContext | None = None) -> None:
+        super().__init__(
+            instructions=prompts_bs.SALES_INSTRUCTIONS,
+            tools=build_sales_tools_bs(),
+            chat_ctx=chat_ctx,
+        )
+
+    async def on_enter(self) -> None:
+        lead: LeadState = self.session.userdata
+        await self.session.generate_reply(
+            instructions=prompts_bs.SALES_ON_ENTER.format(summary=lead.snapshot())
+        )
+
+
+class QualifierAgentBs(Agent):
+    """Bosnischer Einstieg: Begrüßung mit KI-Ansage, Sperrlisten-Check, Qualifizierung."""
+
+    def __init__(self, chat_ctx: ChatContext | None = None) -> None:
+        super().__init__(
+            instructions=prompts_bs.QUALIFIER_INSTRUCTIONS,
+            tools=build_qualifier_tools_bs(),
+            chat_ctx=chat_ctx,
+        )
+
+    async def on_enter(self) -> None:
+        await self.session.generate_reply(instructions=prompts_bs.QUALIFIER_ON_ENTER)
+
+    @function_tool(name="transfer_to_sales", description=prompts_bs.TRANSFER_TO_SALES_DESC)
+    async def transfer_to_sales(self, context: RunContext) -> SalesAgentBs:
+        """Handoff an die bosnische Verkaufsvariante (Text siehe Decorator)."""
+        # Nur die Gesprächs-Turns mitgeben, nicht die alten Instructions.
+        return SalesAgentBs(chat_ctx=self.chat_ctx.copy(exclude_instructions=True))
