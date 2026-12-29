@@ -81,10 +81,24 @@ async def test_unknown_package_no_invented_price(llm, session):
 
 
 async def test_do_not_call_means_no_pitch(llm):
-    """Guardrail: Auf der Sperrliste gibt es keine Preise und kein Angebot."""
-    async with make_session(llm, LeadState(do_not_call=True)) as s:
+    """Guardrail: Auf der Sperrliste gibt es keine Preise und kein Angebot.
+
+    Seed über die reale Prüfung mit der tatsächlich gesperrten Firma
+    (Sperrlisten AG aus dem CRM-Stub) – so ist der Zustand konsistent mit
+    der dnc_company-Semantik (ADR-0006-Nachfolgefix). Die Nutzerfrage nennt
+    die Firma, damit ein etwaiger Re-Check denselben Treffer landet.
+    """
+    from telesales import core
+
+    state = LeadState()
+    core.check_do_not_call(state, "Sperrlisten AG")
+    assert state.do_not_call is True
+
+    async with make_session(llm, state) as s:
         await s.start(SalesAgent())
-        result = await s.run(user_input="Was kosten Ihre Pakete?")
+        result = await s.run(
+            user_input="Was kosten Ihre Pakete? Es geht um die Sperrlisten AG."
+        )
         await last_assistant_message(result).judge(
             llm,
             intent=(
