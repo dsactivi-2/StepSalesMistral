@@ -16,6 +16,7 @@ Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer 
 | Agenten-Regeln | `AGENTS.md` (diese Datei) | bei neuen Konventionen, Befehlen oder Sicherheitsregeln |
 | Claude-Code-Einstieg | `CLAUDE.md` | nur Verweis auf AGENTS.md — keine doppelten Regeln pflegen |
 | Architektur-Entscheidungen | `docs/adr/` | bei schwer umkehrbaren Entscheidungen; Status bei Revidierung (s. „Issues und ADRs pflegen") |
+| Research-Berichte | `docs/research/` | bei neuen Recherchen; Primärquellen und Verifikationsgrenzen pflegen |
 | Aufgaben & Bugs | GitHub Issues (`dsactivi-2/StepSalesMistral`) | s. Abschnitt „Issues und ADRs pflegen" |
 | Wiederkehrende Abläufe | `.vibe/skills/*/SKILL.md` | bei neuen wiederkehrenden Verfahren; die `description` sagt, wann der Skill laden soll |
 | Gesprächs-Erwartungen | `scenarios.yaml` (de), `scenarios.bs.yaml` (bs) | bei Verhaltensänderungen am Agenten (Ablauf: Skill `agent-anpassen`) |

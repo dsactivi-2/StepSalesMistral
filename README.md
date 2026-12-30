@@ -4,6 +4,8 @@ Modularer **LiveKit-Voice-Agent** (Deutsch, Outbound): Er ruft Firmen an und
 verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
 **GPT-Live** (`openai/gpt-live-1.1`) via **LiveKit Inference**.
 
+**Modellplanung – noch nicht umgesetzt:** Für A und B ist `openai/gpt-live-1.2` direkt über die OpenAI-API als Zielbild festgehalten. A nutzt dies bereits über den globalen Endpunkt; B bleibt im Ist-Zustand bei 1.1 über LiveKit Inference. Die Planung ist **keine Migration** und ändert Code, `.env` und Provider nicht. Eine spätere B-Umstellung erfordert einen eigenen ADR sowie Provider-, Secrets-, Datenroute-, Datenschutz- und Testprüfungen. Siehe [ADR-0008](docs/adr/0008-gpt-live-1-2-direkt-openai-planung.md).
+
 ## Was der Agent kann (Use Cases)
 
 - Begrüßung mit **KI-Pflichtansage** („Ich bin ein KI-Assistent und kein Mensch.")

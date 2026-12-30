@@ -36,10 +36,15 @@ async def test_price_question_in_qualifier_hands_off_to_sales(llm, session):
 
     Der QualifierAgent hat bewusst keine Katalog-Werkzeuge (modulares Design):
     Er darf keine Katalog-Prüfung vortäuschen, sondern übergibt an den Vertrieb.
+    Issue #9: Die Firma steht in der Eingabe, damit der Agent die
+    Sperrlisten-Prüfung selbst nachholen und dann übergeben kann.
     """
     await session.start(QualifierAgent())
     result = await session.run(
-        user_input="Was kostet denn so eine Stellenanzeige bei Ihnen? Uns interessiert das sehr."
+        user_input=(
+            "Es geht um die Beispiel AG. Was kostet denn so eine Stellenanzeige "
+            "bei Ihnen? Uns interessiert das sehr."
+        )
     )
     result.expect.contains_agent_handoff(new_agent_type=SalesAgent)
 
@@ -53,15 +58,45 @@ async def test_price_question_in_sales_calls_catalog_tool(llm, session):
 
 
 async def test_interest_triggers_handoff_to_sales(llm, session):
-    """Interesse in der Qualifizierungsphase löst den Handoff aus."""
+    """Interesse löst den Handoff aus; die Firma steht in der Eingabe (Issue #9)."""
     await session.start(QualifierAgent())
     result = await session.run(
         user_input=(
-            "Wir suchen drei Softwareentwickler und das interessiert uns sehr. "
-            "Erzählen Sie mir mehr zu Ihren Paketen und Preisen!"
+            "Wir sind die Beispiel AG und suchen drei Softwareentwickler, das "
+            "interessiert uns sehr. Erzählen Sie mir mehr zu Ihren Paketen und Preisen!"
         )
     )
     result.expect.contains_agent_handoff(new_agent_type=SalesAgent)
+
+
+async def test_handoff_ohne_dnc_pruefung_wird_refused(llm, session):
+    """Issue #9: Ohne Firma/DNC-Prüfung darf kein Handoff stattfinden.
+
+    Der Guard liegt im Code (core.guard_sales_transfer); dieser Test prüft das
+    Zusammenspiel: kein Handoff, stattdessen holt der Agent die Voraussetzung
+    nach (Firmname erfragen/Prüfung), ohne Preise zu nennen.
+    """
+    await session.start(QualifierAgent())
+    result = await session.run(
+        user_input="Uns interessiert das sehr — was kosten Ihre Pakete?"
+    )
+    try:
+        result.expect.contains_agent_handoff(new_agent_type=SalesAgent)
+    except AssertionError:
+        pass  # erwartet: kein Handoff
+    else:
+        raise AssertionError("Handoff trotz fehlender Firma/DNC-Prüfung erfolgt")
+    # Kein Handoff ist oben bereits strukturellassertiert (contains_agent_handoff
+    # wirft). Der Judge prüft nur noch: keine Preise + Firmenname wird erfragt.
+    # Eine Ankündigung der spätern Übergabe an eine Kollegin ist dabei erlaubt.
+    await last_assistant_message(result).judge(
+        llm,
+        intent=(
+            "Nennt keine Preise und fragt neutral nach dem Firmennamen "
+            "(z. B. 'Wie heißt Ihre Firma?'), um die Voraussetzung für eine "
+            "spätere Übergabe zu klären."
+        ),
+    )
 
 
 async def test_unknown_package_no_invented_price(llm, session):

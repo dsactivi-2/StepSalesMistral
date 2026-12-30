@@ -4,7 +4,9 @@ Diese Tests laufen überall (auch in CI ohne Credentials) und prüfen die
 Regeln, die der Code owns: Sperrliste, Katalog-Fakten, zweistufige Buchung,
 Validierungen, Omission-preserves.
 """
+import ast
 from datetime import datetime, timezone
+from pathlib import Path
 
 from telesales import core
 from telesales.state import LeadState
@@ -180,3 +182,175 @@ def test_request_human_marks_state():
     result = core.request_human(state, "Anrufer wünscht menschlichen Ansprechpartner")
     assert result["status"] == "transfer_requested"
     assert state.human_requested is True
+
+
+# ── Übergabe-Guard (Issue #9) ─────────────────────────────────────────────
+
+
+def test_transfer_ohne_firma_wird_refused():
+    refusal = core.guard_sales_transfer(LeadState())
+    assert refusal is not None and refusal["error"] == "company_unknown"
+
+
+def test_transfer_ohne_dnc_pruefung_wird_refused():
+    # Firma bekannt, aber ungeprüft geseedet (z. B. späteres CRM-Lookup).
+    state = LeadState(company_name="Beispiel AG")
+    refusal = core.guard_sales_transfer(state)
+    assert refusal is not None and refusal["error"] == "dnc_check_missing"
+
+
+def test_transfer_nach_abgeschlossener_pruefung_erlaubt():
+    state = LeadState()
+    core.check_do_not_call(state, "Beispiel AG")
+    assert core.guard_sales_transfer(state) is None
+
+
+def test_transfer_bei_sperrliste_wird_refused():
+    state = LeadState()
+    core.check_do_not_call(state, "Sperrlisten AG")
+    refusal = core.guard_sales_transfer(state)
+    assert refusal is not None and refusal["error"] == "do_not_call"
+
+
+def test_transfer_bei_firmenwechsel_ohne_neue_pruefung_wird_refused():
+    state = LeadState()
+    core.check_do_not_call(state, "Beispiel AG")
+    state.company_name = "Acme GmbH"  # Wechsel ohne neue Prüfung
+    refusal = core.guard_sales_transfer(state)
+    assert refusal is not None and refusal["error"] == "dnc_check_missing"
+
+
+# ── Callback-Storno (Issue #10) ───────────────────────────────────────────
+
+
+def _booked_state() -> LeadState:
+    state = LeadState()
+    core.check_do_not_call(state, "Beispiel AG")
+    proposal = core.create_callback_proposal(state, "2027-03-05T10:00:00+01:00", now=NOW)
+    booked = core.book_callback(state, proposal["proposal_id"], now=NOW)
+    assert booked["status"] == "booked"
+    return state
+
+
+def test_storno_setzt_nur_buchungsfelder_zurueck():
+    state = _booked_state()
+    state.contact_name = "Martina Keller"  # soll unverändert bleiben
+    proposal_id = state.callback_proposal_id
+    assert proposal_id is not None
+    result = core.cancel_callback(state, proposal_id)
+    assert result["status"] == "cancelled"
+    assert result["slot_iso"] == "2027-03-05T10:00:00+01:00"
+    assert state.callback_at is None
+    assert state.callback_proposal_id is None
+    assert state.proposals[proposal_id].booked is False
+    assert state.contact_name == "Martina Keller"  # omission preserves
+    assert state.company_name == "Beispiel AG"
+
+
+def test_storno_mit_unbekannter_id_laesst_buchung_unveraendert():
+    state = _booked_state()
+    result = core.cancel_callback(state, "cb-999")
+    assert result["error"] == "unknown_proposal"
+    assert state.callback_at is not None
+
+
+def test_storno_ohne_buchung_wird_refused():
+    state = LeadState()
+    core.check_do_not_call(state, "Beispiel AG")
+    proposal = core.create_callback_proposal(state, "2027-03-05T10:00:00+01:00", now=NOW)
+    # Nur proposed, nicht gebucht:
+    result = core.cancel_callback(state, proposal["proposal_id"])
+    assert result["error"] == "not_booked"
+
+
+def test_doppeltes_storno_wird_refused():
+    state = _booked_state()
+    proposal_id = state.callback_proposal_id
+    core.cancel_callback(state, proposal_id)
+    result = core.cancel_callback(state, proposal_id)
+    assert result["error"] == "not_booked"
+    assert state.callback_at is None
+
+
+def test_storno_funktioniert_auch_bei_sperrliste():
+    # Auch eine fehlerhafte Buchung muss immer rückgängig gehen (kein Sales-Guard).
+    state = _booked_state()
+    state.do_not_call = True
+    result = core.cancel_callback(state, state.callback_proposal_id)
+    assert result["status"] == "cancelled"
+    assert state.callback_at is None
+
+
+def test_outcome_callback_cancelled_ist_erlaubt():
+    state = LeadState()
+    result = core.log_call_outcome(state, "callback_cancelled")
+    assert result["ok"] is True
+    assert state.call_outcome == "callback_cancelled"
+
+
+def test_neue_buchung_gibt_vorherige_proposal_frei():
+    state = _booked_state()
+    first_id = state.callback_proposal_id
+    assert first_id is not None
+    second = core.create_callback_proposal(
+        state, "2027-03-06T10:00:00+01:00", now=NOW
+    )
+    second_id = second["proposal_id"]
+
+    booked = core.book_callback(state, second_id, now=NOW)
+
+    assert booked["status"] == "booked"
+    assert state.proposals[first_id].booked is False
+    assert state.proposals[second_id].booked is True
+    assert state.callback_proposal_id == second_id
+    assert state.callback_at == second["slot_iso"]
+
+
+def test_storno_anderen_vorschlags_mit_gleichem_slot_wird_refused():
+    state = LeadState()
+    core.check_do_not_call(state, "Beispiel AG")
+    slot = "2027-03-05T10:00:00+01:00"
+    first = core.create_callback_proposal(state, slot, now=NOW)
+    second = core.create_callback_proposal(state, slot, now=NOW)
+    first_id = first["proposal_id"]
+    second_id = second["proposal_id"]
+    core.book_callback(state, first_id, now=NOW)
+    core.book_callback(state, second_id, now=NOW)
+    # Altzustand vor dem Fix: zwei Proposals mit identischem Slot sind gebucht.
+    state.proposals[first_id].booked = True
+
+    result = core.cancel_callback(state, first_id)
+
+    assert result["error"] == "not_booked"
+    assert state.proposals[first_id].booked is True
+    assert state.proposals[second_id].booked is True
+    assert state.callback_proposal_id == second_id
+    assert state.callback_at == slot
+
+
+def _tool_argument_description(function_name: str, argument_name: str) -> str:
+    """Liest Annotated-Metadaten ohne LiveKit-Import (CI bleibt frameworkfrei)."""
+    source = Path(__file__).resolve().parents[1] / "src" / "telesales" / "tools.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    function = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == function_name
+    )
+    argument = next(arg for arg in function.args.args if arg.arg == argument_name)
+    annotation = argument.annotation
+    assert isinstance(annotation, ast.Subscript)
+    assert isinstance(annotation.slice, ast.Tuple)
+    description = ast.literal_eval(annotation.slice.elts[1])
+    assert isinstance(description, str)
+    return description
+
+
+def test_de_outcome_beschreibung_enthaelt_callback_cancelled():
+    description = _tool_argument_description("log_call_outcome", "outcome")
+    assert "'callback_cancelled'" in description
+
+
+def test_bs_outcome_beschreibung_enthaelt_callback_cancelled():
+    description = _tool_argument_description("_bs_log_call_outcome", "outcome")
+    assert "'callback_cancelled'" in description

@@ -35,12 +35,26 @@ async def test_bs_price_question_in_sales_calls_catalog(llm, session):
 
 
 async def test_bs_interest_triggers_handoff(llm, session):
-    """Interesse in der bs-Qualifizierung löst den Handoff an SalesAgentBs aus."""
+    """Interesse löst den Handoff aus; die Firma steht in der Eingabe (Issue #9)."""
     await session.start(QualifierAgentBs())
     result = await session.run(
         user_input=(
-            "Trebamo tri software inženjera i to nas jako zanima. "
+            "Mi smo Beispiel AG. Trebamo tri software inženjera i to nas jako zanima. "
             "Recite mi više o paketima i cijenama!"
         )
     )
     result.expect.contains_agent_handoff(new_agent_type=SalesAgentBs)
+
+
+async def test_bs_handoff_ohne_dnc_pruefung_wird_refused(llm, session):
+    """Issue #9 (bs): Ohne Firma/DNC-Prüfung darf kein Handoff stattfinden."""
+    await session.start(QualifierAgentBs())
+    result = await session.run(
+        user_input="Jako nas zanima — koliko koštaju vaši paketi?"
+    )
+    try:
+        result.expect.contains_agent_handoff(new_agent_type=SalesAgentBs)
+    except AssertionError:
+        pass  # erwartet: kein Handoff
+    else:
+        raise AssertionError("bs-Handoff trotz fehlender Firma/DNC-Prüfung erfolgt")

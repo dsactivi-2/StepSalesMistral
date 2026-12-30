@@ -128,6 +128,20 @@ async def book_callback(
 
 
 @function_tool()
+async def cancel_callback(
+    context: RunContext,
+    proposal_id: Annotated[str, "Proposal-ID aus der Buchung (book_callback), z. B. 'cb-1'"],
+) -> dict[str, Any]:
+    """Storniert einen gebuchten Rückruftermin (Issue #10).
+
+    Nutze das NUR, wenn der Anrufer einen bereits gebuchten Termin ausdrücklich
+    stornieren möchte: Termin zuvor in einem Satz wiederholen und seine
+    Bestätigung einholen. Es wird nur diese eine Buchung storniert.
+    """
+    return core.cancel_callback(_state(context), proposal_id)
+
+
+@function_tool()
 async def send_offer(
     context: RunContext,
     package_id: Annotated[str, "Paket-ID aus dem Katalog"],
@@ -159,11 +173,11 @@ async def log_call_outcome(
     context: RunContext,
     outcome: Annotated[
         Literal[
-            "qualified", "pitch", "callback_booked", "offer_sent",
-            "declined", "do_not_call", "human_handoff",
+            "qualified", "pitch", "callback_booked", "callback_cancelled",
+            "offer_sent", "declined", "do_not_call", "human_handoff",
         ],
-        "Gesprächsergebnis: 'qualified', 'pitch', 'callback_booked', 'offer_sent', "
-        "'declined', 'do_not_call' oder 'human_handoff'",
+        "Gesprächsergebnis: 'qualified', 'pitch', 'callback_booked', 'callback_cancelled', "
+        "'offer_sent', 'declined', 'do_not_call' oder 'human_handoff'",
     ],
 ) -> dict[str, Any]:
     """Protokolliert das Gesprächsergebnis.
@@ -289,6 +303,20 @@ async def _bs_book_callback(
     return core.book_callback(_state(context), proposal_id)
 
 
+@function_tool(name="cancel_callback")
+async def _bs_cancel_callback(
+    context: RunContext,
+    proposal_id: Annotated[str, "Proposal-ID iz rezervacije (book_callback), npr. 'cb-1'"],
+) -> dict[str, Any]:
+    """Otkazuje rezervirani termin povratnog poziva (Issue #10).
+
+    Koristi SAMO kada sagovornik izričito želi otkazati već rezervirani termin:
+    termin prethodno ponoviti u jednoj rečenici i dobiti njegovu potvrdu.
+    Otkazuje se samo ta jedna rezervacija.
+    """
+    return core.cancel_callback(_state(context), proposal_id)
+
+
 @function_tool(name="send_offer")
 async def _bs_send_offer(
     context: RunContext,
@@ -321,11 +349,11 @@ async def _bs_log_call_outcome(
     context: RunContext,
     outcome: Annotated[
         Literal[
-            "qualified", "pitch", "callback_booked", "offer_sent",
-            "declined", "do_not_call", "human_handoff",
+            "qualified", "pitch", "callback_booked", "callback_cancelled",
+            "offer_sent", "declined", "do_not_call", "human_handoff",
         ],
-        "Ishod razgovora: 'qualified', 'pitch', 'callback_booked', 'offer_sent', "
-        "'declined', 'do_not_call' ili 'human_handoff'",
+        "Ishod razgovora: 'qualified', 'pitch', 'callback_booked', 'callback_cancelled', "
+        "'offer_sent', 'declined', 'do_not_call' ili 'human_handoff'",
     ],
 ) -> dict[str, Any]:
     """Bilježi ishod razgovora.
@@ -353,6 +381,7 @@ def build_sales_tools_bs() -> list:
         _bs_get_package_details,
         _bs_propose_callback,
         _bs_book_callback,
+        _bs_cancel_callback,
         _bs_send_offer,
         _bs_transfer_to_human,
         _bs_update_lead,

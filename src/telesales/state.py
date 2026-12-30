@@ -13,6 +13,7 @@ VALID_OUTCOMES: tuple[str, ...] = (
     "qualified",
     "pitch",
     "callback_booked",
+    "callback_cancelled",
     "offer_sent",
     "declined",
     "do_not_call",
@@ -55,6 +56,7 @@ class LeadState:
     offer_sent_to: str | None = None
     offer_package: str | None = None
     callback_at: str | None = None
+    callback_proposal_id: str | None = None  # Code-owned: ID der aktuellen Buchung (Issue #10)
     call_outcome: str | None = None
 
     proposals: dict[str, CallbackProposal] = field(default_factory=dict)
@@ -77,6 +79,7 @@ class LeadState:
             "do_not_call": self.do_not_call,
             "dnc_company": self.dnc_company,
             "callback_at": self.callback_at,
+            "callback_proposal_id": self.callback_proposal_id,
             "offer_sent_to": self.offer_sent_to,
             "offer_package": self.offer_package,
             "call_outcome": self.call_outcome,

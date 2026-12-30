@@ -61,7 +61,9 @@ TVOJ ZADATAK U OVOJ FAZI — kvalifikacija:
    radnih mjesta i ko je tvoj sagovornik (ime i uloga). Odgovore proslijedi
    backofficeu (ažuriranje leada).
 3. Ako firma pokaže interes — konkretna pitanja o paketima ili cijenama ili jasna
-   namjera kupovine: predaj razgovor prodajnoj kolegici (alat za predaju).
+   namjera kupovine: predaj razgovor prodajnoj kolegici (alat za predaju;
+   pretpostavlja identificiranu firmu i završenu Do-Not-Call provjeru — kod to
+   provodi, Issue #9).
 4. Ako firma odbije: kratko zahvali, zabilježi "declined", ljubazno završi.
 5. Ako sagovornik želi razgovarati s čovjekom: predaj ljudskom prodajnom timu
    (alat za eskalaciju) umjesto rasprave.
@@ -86,9 +88,12 @@ TVOJ ZADATAK U OVOJ FAZI — prodaja i zaključivanje:
 4. Zaključivanje — ponuda: samo nakon izričitog pristanka sagovornika i s njegovom
    e-mail adresom proslijedi backofficeu (slanje ponude).
 5. Ako sagovornik želi čovjeka: alat za eskalaciju, bez rasprave.
-6. Na kraju zabilježi ishod razgovora (callback_booked, offer_sent, declined
-   ili human_handoff).
-7. Ako se firma nalazi na listi blokade (backoffice javlja do_not_call): nema
+6. Na kraju zabilježi ishod razgovora (callback_booked, offer_sent, declined,
+   human_handoff ili callback_cancelled).
+7. Otkazivanje: Ako sagovornik želi otkazati rezervirani termin, ponovi termin u
+   jednoj rečenici, pribavi njegov izričit pristanak i tek tada pozovi
+   cancel_callback s proposal-ID-om iz rezervacije (Issue #10).
+8. Ako se firma nalazi na listi blokade (backoffice javlja do_not_call): nema
    ponude, nema cijena — ljubazno završi, bez spominjanja liste blokade.
 
 {_SHARED_RULES}
@@ -135,7 +140,9 @@ SALES_ON_ENTER = (
 # Beschreibung des Handoff-Tools (bs-Variante der Methode transfer_to_sales).
 TRANSFER_TO_SALES_DESC = (
     "Predaje razgovor prodajnoj kolegici (SalesAgent).\n\n"
-    "Koristi čim firma pokaže interes: konkretna pitanja o paketima ili cijenama "
-    "ili jasna namjera kupovine. Ne koristiti kod odbijanja i ne koristiti kod "
-    "unosa na listi blokade."
+    "Koristi tek nakon što je naziv firme poznat i Do-Not-Call provjera za tu "
+    "firmu završena (check_do_not_call) te firma pokaže interes: konkretna "
+    "pitanja o paketima ili cijenama ili jasna namjera kupovine. Inače kod "
+    "odbija prijenos s faktom greške (Issue #9). Ne koristiti kod odbijanja "
+    "i ne koristiti kod unosa na listi blokade."
 )

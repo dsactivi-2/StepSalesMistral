@@ -98,6 +98,35 @@ def _sales_guard(state: LeadState) -> dict | None:
     return None
 
 
+def guard_sales_transfer(state: LeadState) -> dict | None:
+    """Übergabe-Sperre (Issue #9): Verkauf nur nach identifizierter Firma und
+    abgeschlossener Sperrlisten-Prüfung für genau diese Firma.
+
+    Rückgabe: None = Übergabe erlaubt, sonst Fakten-Dict mit "error".
+    agents.py gibt das Dict statt der Agent-Instanz zurück — das SDK führt
+    dann keinen Handoff aus (generation.py: Agent-Return = Handoff, jeder
+    andere Return = normale Tool-Ausgabe, das Modell antwortet darauf).
+    """
+    if not state.company_name:
+        return {
+            "error": "company_unknown",
+            "message": "Firma noch nicht identifiziert: erst Firmennamen erfragen und check_do_not_call ausführen.",
+        }
+    if state.dnc_company != _norm(state.company_name):
+        return {
+            "error": "dnc_check_missing",
+            "company_name": state.company_name,
+            "message": "Sperrlisten-Prüfung für diese Firma fehlt: erst check_do_not_call ausführen.",
+        }
+    if state.do_not_call:
+        return {
+            "error": "do_not_call",
+            "company_name": state.company_name,
+            "message": "Firma steht auf der Sperrliste: keine Übergabe an den Vertrieb.",
+        }
+    return None
+
+
 def _find_package(package_id: str) -> dict | None:
     return next((p for p in PACKAGES if p["id"] == package_id), None)
 
@@ -260,7 +289,10 @@ def create_callback_proposal(
 def book_callback(
     state: LeadState, proposal_id: str, now: datetime | None = None
 ) -> dict:
-    """Stufe 2: Proposal verbindlich buchen. Nur mit gültiger, offener ID."""
+    """Stufe 2: Proposal verbindlich buchen. Nur mit gültiger, offener ID.
+
+    Eine neue Buchung ersetzt die aktive Buchung und gibt deren Proposal frei.
+    """
     guard = _sales_guard(state)
     if guard:
         return guard
@@ -272,12 +304,51 @@ def book_callback(
     slot = datetime.fromisoformat(proposal.slot_iso)
     if slot <= _now(now):
         return {"error": "slot_in_past", "slot_iso": proposal.slot_iso}
+    previous = state.proposals.get(state.callback_proposal_id)
+    if previous is not None and previous is not proposal:
+        previous.booked = False
     proposal.booked = True
     state.callback_at = proposal.slot_iso
+    state.callback_proposal_id = proposal_id
     return {
         "status": "booked",
         "proposal_id": proposal_id,
         "slot_iso": proposal.slot_iso,
+    }
+
+
+def cancel_callback(state: LeadState, proposal_id: str) -> dict:
+    """Storniert eine gebuchte Rückruftermin-Buchung (Issue #10).
+
+    Eigener, ausdrücklicher Lösch-Vorgang: Nur die Buchung zu dieser
+    Proposal-ID wird storniert, alle anderen Lead-Fakten bleiben unverändert
+    (omission preserves). Bewusst OHNE _sales_guard — auch eine fehlerhafte
+    Buchung muss immer rückgängig gemacht werden können. Aufruf erst nach
+    ausdrücklicher Bestätigung des Anrufers: Das Modell interpretiert die
+    Bestätigung, der Code prüft die Buchung anhand der Code-vergebenen ID.
+    """
+    proposal = state.proposals.get(proposal_id)
+    if proposal is None:
+        return {"error": "unknown_proposal", "proposal_id": proposal_id}
+    if (
+        not proposal.booked
+        or state.callback_at != proposal.slot_iso
+        or state.callback_proposal_id != proposal_id
+    ):
+        return {
+            "error": "not_booked",
+            "proposal_id": proposal_id,
+            "callback_at": state.callback_at,
+        }
+    slot_iso = proposal.slot_iso
+    proposal.booked = False
+    state.callback_at = None
+    state.callback_proposal_id = None
+    return {
+        "status": "cancelled",
+        "proposal_id": proposal_id,
+        "slot_iso": slot_iso,
+        "callback_at": state.callback_at,
     }
 
 
