@@ -8,8 +8,8 @@ verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
 **Aktueller Migrationsstand #18:** Die direkte OpenAI-/Silero-Verdrahtung und die
 deterministischen Tests sind umgesetzt. Der bisherige PR-Head `a1096c3` läuft als
 Worker in LiveKit Cloud; die Blocker-Fixes auf diesem Branch sind noch nicht deployed.
-Im aktuellen PR-#20-Arbeitsstand wird zusätzlich die automatische KI-Pflichtansage
-entfernt: Qualifier DE/BS warten auf die erste Äußerung des Angerufenen
+Im gepushten PR-#20-Commit `07d3cc4` wird zusätzlich die automatische
+KI-Pflichtansage entfernt: Qualifier DE/BS warten auf die erste Äußerung des Angerufenen
 ([ADR-0010](docs/adr/0010-outbound-wartet-auf-erste-aeusserung.md)); auch dieser
 Review-Fix ist noch nicht deployed. Eine echte Gesprächs- und Audio-Abnahme steht
 noch aus. Entscheidungen und Quellen:
@@ -192,6 +192,12 @@ noch nicht. Danach werden die IDs committed.
   der Workflow wurden geparst. Die neuen `wait_for_first_utterance`- und
   `ai_identity_on_request`-Szenarien wurden **nicht ausgeführt**; ebenso wenig
   LLM-Turn-Tests, Audio-Simulationen oder echte OpenAI-Calls.
+- CI für Commit `07d3cc4`: neuester Logik-Teststart am **30.12.2026, 13:20:30 UTC**
+  in [Run 52758476296](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52758476296)
+  → **82 passed in 1.97s**, Ruff `All checks passed!`. Der parallele Run
+  [52758467052](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52758467052)
+  ebenfalls **82 passed in 2.08s**. Der externe Mac-Status meldet **11 Prüfungen
+  bestanden** mit der bekannten Notiz `uv.lock: pillow 13.0.0`.
 - Für den bisherigen PR-Head `a1096c3` belegt: LiveKit-Worker `Running`,
   Handshake und Workerstart. Das ist kein Nachweis eines vollständigen
   Gesprächs; die Blocker-Fixes auf diesem Branch sind nicht deployed.
