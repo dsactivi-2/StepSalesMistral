@@ -2,6 +2,8 @@
 
 **Stand:** 2026-12-29
 
+**Aktualisiert:** 2026-12-30 – alle Ist-/Plan-Aussagen zur Modellmigration sind historischer Stand; siehe Nachtrag am Ende.
+
 **Repository B:** `StepSalesMistral`, Branch `feat/9-10-transfer-guard-und-storno`, HEAD `b585fc82be7c868fb2464b40af5d6308cc8b7de7`
 
 **Auftrag:** Best-Practice-Zielarchitektur auf Basis aktueller LiveKit-Docs, installiertem SDK, OpenAI-Agents-SDK als Pattern-Vergleich, unabhängiger Kritik und Parent-Gegenprüfung.
@@ -107,10 +109,11 @@ Tests verwenden dasselbe Interface wie produktive Aufrufer und prüfen observabl
 
 ### 5.1 Warum der bestehende Phasen-Handoff vorerst bleibt
 
-- `agents.py:32-157` trennt Qualifier und Sales einschließlich DE/BS.
+- `agents.py:32-144` trennt Qualifier und Sales einschließlich DE/BS.
 - Qualifier hat 6 Tools inklusive Handoff, Sales 9; beide liegen im Doku-Ziel von etwa 5–10 Tools [L6].
 - Unterschiedliche Instructions und Tool-Rechte, eine natürliche zusammenfassbare Gesprächsgrenze und `guard_sales_transfer()` sind konkrete Split-Signale [L1].
-- `agents.py:110,157` nutzt `chat_ctx.copy(exclude_instructions=True)`; `SalesAgent.on_enter` ergänzt die State-Zusammenfassung. Das ist ein guter Vertrag, aber noch kein Messbeweis für vollständigen Faktentransfer.
+- `agents.py:100,144` nutzt `chat_ctx.copy(exclude_instructions=True)`; `SalesAgent.on_enter` ergänzt die State-Zusammenfassung. Das ist ein guter Vertrag, aber noch kein Messbeweis für vollständigen Faktentransfer.
+- Seit [ADR-0010](../adr/0010-outbound-wartet-auf-erste-aeusserung.md) erzeugen Qualifier DE/BS in `on_enter` keinen Reply und warten auf die erste Nutzeräußerung. Der Sales-Reply erfolgt weiterhin erst nach einem nutzerseitig ausgelösten Handoff.
 
 Ein Single-Agent mit dynamischen Tools bleibt eine Alternative, ist aber ohne DE/BS-Messung keine nachweisbare Verbesserung.
 
@@ -383,3 +386,7 @@ Vor einer Produktivfreigabe bleiben offen:
 - Keine vollständige Rechts-, DSGVO- oder §-7-UWG-Prüfung; dazu sind Auftraggeber/Rechtsteam erforderlich.
 - Keine belastbaren eigenen DE/BS-Latenz-, AMD- oder Sprachqualitätsmessungen in diesem Designauftrag.
 - Keine Kosten- oder Verfügbarkeitszusage für künftige Turn-, Simulations-, Audio- oder Produktivläufe.
+
+## Nachtrag 2026-12-30 – Ist-/Plan-Aussagen zur Modellmigration
+
+Alle Aussagen in diesem Bericht zu **B = Ist 1.1 über LiveKit Inference, Plan 1.2 nicht migriert** beschreiben ausschließlich den Stand vom 2026-12-29. Sie sind durch [ADR-0009](../adr/0009-gpt-live-1-2-direkt-openai-global.md) und Issue #18 ersetzt: direkter OpenAI-Zugang über den **globalen** Endpunkt, `gpt-live-1.2` mit `gpt-6-luna`, separate BS-Variablen und zunächst unveränderter Handoff. Phase 1 ist lokal umgesetzt, aber ohne echte OpenAI-Calls, Audio-Abnahme oder Deployment. Die frühere EU-Aussage zu 1.2 ist durch die vollständig abgerufene aktuelle Residency-Tabelle (US und EU) zu präzisieren. Die übrigen Architekturempfehlungen bleiben Historie und werden nicht still umgeschrieben. Details: [Aktuelle Modellrecherche](gpt-live-1-2-direct-openai-migration.md).

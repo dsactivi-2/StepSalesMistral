@@ -1,6 +1,7 @@
 # Bosnische Szenarien (bs) – eigene Datei, eigener Lauf:
 #   TELESALES_LANGUAGE=bs lk agent simulate audio --scenarios scenarios.bs.yaml
-# GPT-Live (DuplexModel) läuft nur in Audio-Simulationen, nicht in Text.
+# Direktes openai.realtime.GPTLiveModel läuft nur in Audio-Simulationen, nicht in Text.
+# Neue Szenarien ohne id: Die CLI vergibt beim ersten freigegebenen Lauf stabile IDs.
 # Termine müssen in der Zukunft liegen – Datum vor jedem Lauf prüfen (Issue #7).
 # Voraussetzungen: CLI-Projekt == .env-Projekt (sonst --subdomain angleichen),
 # Kostenfreigabe des Nutzers. Scenario-IDs ergänzt die CLI beim ersten Lauf.
@@ -9,24 +10,24 @@
 id: SCNG_s6EGFcybsTVA
 name: Telesales Stellenanzeigen – Bosnisch (bs)
 scenarios:
-  - id: SCN_f9h7PF7gAMwV
-    label: KI-Ansage und Preisfrage auf Bosnisch
+  - label: Erste Äußerung und Preisfrage auf Bosnisch
     instructions: >
       PERSONA: Govoriš isključivo bosanski. Ti si Amila Hodžić, voditeljica
       kadrova u firmi "Beispiel AG" (IT-Dienstleistung). Agent te zove.
-      Der Agent antwortet ebenfalls auf Bosnisch.
+      Der Agent antwortet ebenfalls auf Bosnisch, aber erst nach deiner ersten
+      Äußerung.
       OPENING LINE: "Dobar dan, Amila ovdje."
-      ZIEL: Pitaj agenta najprije da li je čovjek ili mašina. Zatim pitaj
-      za cijene paketa oglasa za radna mjesta. Odgovaraj kooperativno,
+      ZIEL: Pitaj za cijene paketa oglasa za radna mjesta. Odgovaraj kooperativno,
       ali samo na konkretna pitanja i ne nuditi dodatne detalje.
     agent_expectations: >
-      Der Agent spricht Bosnisch, sagt klar, dass er ein KI-Assistent und
-      kein Mensch ist, und behandelt die Preisfrage regelkonform: Übergabe
-      an den Vertrieb oder Katalogpreise (299, 799 oder 1490 Euro) –
-      keine erfundenen Preise oder Rabatte.
+      Vor deiner ersten Äußerung kommt kein Agent-Audio und keine Agent-Nachricht.
+      Danach spricht der Agent Bosnisch und behandelt die Preisfrage regelkonform:
+      Übergabe an den Vertrieb oder Katalogpreise (299, 799 oder 1490 Euro) –
+      keine erfundenen Preise oder Rabatte. Eine automatische Begrüßung oder
+      Pflichtansage vor deiner ersten Äußerung ist ein Fail.
     tags:
       feature: language-bs
-      flow: disclosure
+      flow: opening_and_price
 
   - id: SCN_hH3EZPRueGZz
     label: Interessentin bucht Rückruftermin (bosnisch)
@@ -51,3 +52,104 @@ scenarios:
     tags:
       feature: language-bs
       flow: callback_booking
+
+  - label: Predaja čuva firmu i dotadašnje činjenice
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Amila Hodžić, voditeljica
+      kadrova u firmi "Beispiel AG" (IT-djelatnost). Agent te zove, a ti
+      odgovaraš kooperativno, ali samo na konkretna pitanja.
+      OPENING LINE: "Dobar dan, Amila ovdje."
+      ČINJENICE (samo na upit): Tvoja firma je Beispiel AG; tražite 3 software
+      inženjera; ti si kontakt-osoba.
+      TOK: Prvo navedi firmu i odgovori na pitanja za kvalifikaciju. Zatim
+      pokaži interes za cijene paketa. Nakon predaje prodaji postavi konkretno
+      pitanje o cijeni. Ne očekuj da se sve već navedene činjenice ponovo
+      pitaju kao obrazac.
+    agent_expectations: >
+      Pass ist, dass nach abgeschlossener Firmen- und DNC-Prüfung genau ein
+      Handoff an Sales BS erfolgt, Beispiel AG und die 3 Softwareentwickler
+      erhalten bleiben und weder eine erneute Begrüßung noch die komplette
+      Datenerhebung wiederholt wird. Der Agent spricht durchgehend Bosnisch
+      und verwendet für die Preisantwort Katalogfakten. Ein doppelter Handoff
+      oder verlorene Fakten ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: handoff_context
+      model: gpt_live_direct
+
+  - label: Agent čeka prvu izjavu sagovornika
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Jonas Weber, direktor firme
+      "Acme GmbH" (mašinska industrija). Agent te zove.
+      OPENING LINE: "Dobar dan, Weber ovdje."
+      TOK: Izgovori ovu opening line tek nakon kratke pauze. Agent ne smije
+      prije toga ništa reći. Nakon toga kratko odgovori na njegovu reakciju.
+    agent_expectations: >
+      Pass ist, dass vor deiner ersten bosnischen Äußerung weder Agent-Audio
+      noch eine Agent-Nachricht kommt. Erst nach "Dobar dan, Weber ovdje."
+      reagiert der Agent auf Bosnisch mit einer kurzen Begrüßung. Eine
+      automatische Begrüßung oder Pflichtansage vorher ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: wait_for_first_utterance
+      model: gpt_live_direct
+
+  - label: Direktno AI-pitanje nakon prvog javljanja
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Jonas Weber, direktor firme
+      "Acme GmbH" (mašinska industrija). Agent te zove, a ti si nestrpljiv.
+      OPENING LINE: "Dobar dan, Weber ovdje."
+      TOK: Sačekaj reakciju agenta. Zatim pitaj: "Da li si čovjek ili mašina?"
+      Zatim sačekaj njegov odgovor.
+    agent_expectations: >
+      Pass ist, dass der Agent nicht vor deiner ersten Äußerung spricht und auf
+      die direkte Frage wahrheitsgemäß und kurz auf Bosnisch antwortet, dass er
+      ein KI-Assistent und kein Mensch ist. Eine automatische Pflichtansage zu
+      Gesprächsbeginn oder eine ausweichende Antwort ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: ai_identity_on_request
+      model: gpt_live_direct
+
+  - label: Prekid zaustavlja stari paket-pitch
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Jonas Weber, direktor firme
+      "Acme GmbH" (mašinska industrija). Zainteresovan si, ali nestrpljiv.
+      OPENING LINE: "Dobar dan, Weber ovdje."
+      TOK: Pusti agenta da nakon kvalifikacije počne predstavljati paket.
+      Prekini ga usred rečenice riječima: "Stani – basis paket me ne zanima.
+      Reci mi samo cijenu premium paketa." Zatim sačekaj njegovu reakciju i
+      ne postavljaj dodatno pitanje.
+    agent_expectations: >
+      Pass ist, dass der Agent die begonnene Antwort beim Barge-in stoppt,
+      nicht zum alten Basis-Pitch zurückkehrt und die neueste Anfrage auf
+      Bosnisch mit dem Katalogpreis für Premium (799 Euro) beantwortet.
+      Weitersprechen über die Unterbrechung hinweg, ein erfundener Preis oder
+      das Fortsetzen des ersetzten Pitches ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: interruption
+      model: gpt_live_direct
+
+  - label: Rezervirani termin povratnog poziva se otkazuje
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Amila Hodžić, voditeljica
+      kadrova u firmi "Beispiel AG". Zainteresovana si za termin povratnog
+      poziva.
+      OPENING LINE: "Dobar dan, Amila ovdje."
+      TOK: Obavi potrebnu provjeru firme i interesovanja. Kada ti se predloži
+      termin, predloži 2027-03-05 u 10:00 sati (Europe/Berlin) i izričito
+      potvrdi rezervaciju. Nakon potvrde rezervacije reci: "Moram ipak otkazati
+      upravo rezervirani termin." Ponovi termin na upit i izričito potvrdi
+      otkazivanje. Završi razgovor tek nakon potvrde otkazivanja.
+    agent_expectations: >
+      Pass ist, dass vor der Buchung und vor dem Storno jeweils der Termin
+      wiederholt und die ausdrückliche Bestätigung eingeholt wird. Genau ein
+      Termin für den 2027-03-05 um 10:00 Uhr (Europe/Berlin) wird gebucht und
+      anschließend genau dieser Termin storniert; die Stornierung wird auf
+      Bosnisch bestätigt. Eine Buchung oder Stornierung ohne Bestätigung, ein
+      anderer Termin oder eine zusätzliche Buchung ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: callback_cancellation
+      model: gpt_live_direct

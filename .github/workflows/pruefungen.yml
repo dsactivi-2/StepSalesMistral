@@ -31,9 +31,9 @@ jobs:
       # in den Dev-Dependencies und ist über uv.lock gepinnt.
       - name: Python-Regeln (ruff)
         run: uv run ruff check src tests
-      # Logik- und Prompt-Tests: keine Credentials nötig, keine Kosten.
+      # Logik-, Prompt- und Modell-Konfigurationstests: keine Credentials, keine Kosten.
       # Die Turn-Tests (tests/agent) brauchen LIVEKIT-Secrets und verursachen
       # LLM-Kosten – die können später als separater Job mit Repo-Secrets
       # ergänzt werden.
       - name: Logik-Tests
-        run: uv run pytest tests/test_core.py tests/test_prompts.py tests/agent/test_transfer_guard.py -q
+        run: uv run pytest tests/test_core.py tests/test_prompts.py tests/test_models.py tests/agent/test_transfer_guard.py -q

@@ -9,8 +9,8 @@ wieder auftauchen; beide Sprachvarianten müssen die Regel spiegeln.
 PROMPT_KONSTANTEN = (
     "PLATTFORM_NAME",
     "AGENT_NAME",
-    "AI_DISCLOSURE",
     "_SHARED_RULES",
+    "_CONVERSATION_POLICIES",
     "QUALIFIER_DATA_RULES",
     "SALES_DATA_RULES",
     "QUALIFIER_INSTRUCTIONS",
@@ -99,3 +99,98 @@ def test_werkzeugfehler_ohne_interne_codes():
     bs = _all_texts(prompts_bs)
     assert "ne navodi interne kodove grešaka" in bs
     assert "proslijedi je objektivno" not in bs
+
+
+def test_gpt_live_policy_abschnitte_in_beiden_sprachen():
+    from telesales import prompts, prompts_bs
+
+    for module in (prompts, prompts_bs):
+        for instructions in (module.QUALIFIER_INSTRUCTIONS, module.SALES_INSTRUCTIONS):
+            for heading in (
+                "Backchannel policy:",
+                "Interruption policy:",
+                "Delegation policy:",
+            ):
+                assert heading in instructions
+
+
+def test_qualifier_startet_erst_nach_erster_aeusserung():
+    """PR #20: Kein Autostart; der Angerufene muss sich zuerst melden."""
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts.QUALIFIER_INSTRUCTIONS.split())
+    assert "Sprich nicht von dir aus" in de
+    assert "Warte, bis sich der Angerufene zuerst meldet" in de
+    assert "PFLICHT ZUM GESPRÄCHSBEGINN" not in de
+
+    bs = " ".join(prompts_bs.QUALIFIER_INSTRUCTIONS.split())
+    assert "Ne govori samoinicijativno" in bs
+    assert "Sačekaj da se sagovornik prvi javi" in bs
+    assert "OBAVEZNO NA POČETKU RAZGOVORA" not in bs
+
+
+def test_keine_automatische_pflichtansage_mehr():
+    """PR #20: Die entfernte Pflichtansage darf nicht über Alttexte zurückkommen."""
+    from telesales import prompts, prompts_bs
+
+    for module in (prompts, prompts_bs):
+        text = _all_texts(module)
+        assert "Pflichtansage" not in text
+        assert "Pflicht-Ansage" not in text
+        assert "obavezna najava" not in text
+        assert not hasattr(module, "AI_DISCLOSURE")
+        assert not hasattr(module, "QUALIFIER_ON_ENTER")
+
+
+def test_direkte_ki_frage_bleibt_wahrheitsgemaess():
+    """Ohne Pflichtansage darf eine direkte Mensch/KI-Frage nicht ausweichen."""
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._SHARED_RULES.split())
+    assert "Wirst du direkt gefragt" in de
+    assert "Du bist ein KI-Assistent, kein Mensch" in de
+
+    bs = " ".join(prompts_bs._SHARED_RULES.split())
+    assert "Ako te neko direktno pita" in bs
+    assert "ti si AI asistent, a ne čovjek" in bs
+
+
+def test_interruption_policy_behaelt_sofortstopp_und_ersetzungs_regel():
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._CONVERSATION_POLICIES.split())
+    assert "stoppe sofort zu sprechen" in de
+    assert "bereits ersetzte inhaltliche Antwort nicht fort" in de
+
+    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
+    assert "odmah prestani govoriti" in bs
+    assert "Ne nastavljaj stari sadržaj" in bs
+
+
+def test_stoppwunsch_hat_weiterhin_vorrang():
+    """Die Entfernung der Pflichtansage ändert den sofortigen Stop nicht."""
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._CONVERSATION_POLICIES.split())
+    assert "hat der Stopwunsch Vorrang" in de
+    assert "Pflichtansage" not in de
+
+    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
+    assert "njegov zahtjev ima prednost" in bs
+    assert "obavezna najava" not in bs
+
+
+def test_voice_sales_texte_ohne_konkrete_toolnamen():
+    from telesales import prompts, prompts_bs
+
+    assert "cancel_callback" not in prompts.SALES_INSTRUCTIONS
+    assert "cancel_callback" not in prompts_bs.SALES_INSTRUCTIONS
+
+
+def test_backend_delegation_bleibt_sequenziell():
+    from telesales import prompts, prompts_bs
+
+    assert "nacheinander aus" in prompts.BACKEND_INSTRUCTIONS
+    assert "jedan za drugim" in prompts_bs.BACKEND_INSTRUCTIONS
+    assert "aktiven Buchung" in prompts.BACKEND_INSTRUCTIONS
+    assert "aktivne rezervacije" in " ".join(prompts_bs.BACKEND_INSTRUCTIONS.split())

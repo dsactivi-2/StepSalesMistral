@@ -4,7 +4,7 @@ Anweisungen für Coding-Agenten in diesem Repo. Übersicht: [README.md](README.m
 
 ## Projekt
 
-LiveKit-Voice-Agent (Deutsch, Outbound-Telesales für Stellenanzeigen) auf GPT-Live via LiveKit Inference. Einstieg: `src/agent.py` → `src/telesales/main.py`.
+LiveKit-Voice-Agent (Deutsch/Bosnisch, Outbound-Telesales für Stellenanzeigen) auf GPT-Live 1.2 direkt über OpenAI mit globalem Endpunkt. Einstieg: `src/agent.py` → `src/telesales/main.py`; Modellfactory: `src/telesales/models.py`.
 
 ## Dokumentations-Landkarte
 
@@ -31,7 +31,7 @@ Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer 
 | Neue Tools | Logik in `core.py`, de- + bs-Wrapper in `tools.py` (`build_*_bs()`), Registrierung in `agents.py` |
 | Workflow, Handoffs, Tool-Zuordnung je Phase | `src/telesales/agents.py` |
 | Agentenübersicht, Testhistorie und persönliche Bewertung | `docs/agenten-uebersicht.md` |
-| Modell, Stimme, Backend-Modell | `.env` (`TELESALES_MODEL`, `TELESALES_VOICE`, `TELESALES_VOICE_BS`, `TELESALES_BACKEND_MODEL`) |
+| Modell, Stimme, Backend-Modell, OpenAI-Route | Factory in `src/telesales/models.py`; `.env` (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `TELESALES_MODEL`, `TELESALES_MODEL_BS`, `TELESALES_BACKEND_MODEL`, `TELESALES_BACKEND_MODEL_BS`, `TELESALES_VOICE`, `TELESALES_VOICE_BS`) |
 | Sprachvariante starten | `TELESALES_LANGUAGE=bs lk agent dev` – eigener Worker pro Sprache (siehe `main.py`) |
 | Kompletter Änderungs-Ablauf | Skill `agent-anpassen` |
 | Simulationen | Skill `simulationen-laufen-lassen` |
@@ -39,8 +39,8 @@ Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer 
 ## Befehle
 
 ```bash
-uv sync                                   # Umgebung aufbauen
-uv run pytest tests/test_core.py          # Logik-Tests: schnell, deterministic, keine Kosten
+uv sync                                   # Python 3.13 aus .python-version; Umgebung aufbauen
+uv run pytest tests/test_core.py tests/test_prompts.py tests/test_models.py tests/agent/test_transfer_guard.py -q  # deterministisch, keine Kosten
 uv run pytest tests/agent                 # Turn-Tests: braucht .env-Credentials, LLM-Kosten
 lk agent dev                              # Terminal 1: Agent mit Hot Reload
 lk agent console                          # Terminal 2: mit dem Agenten sprechen
@@ -49,8 +49,10 @@ lk agent simulate audio --scenarios scenarios.yaml  # kostet, GPT-Live nur Audio
 
 ## Konventionen (nicht aus dem Code ersichtlich)
 
+- **Python 3.13 ist zentral gepinnt** (`.python-version`): `uv sync`, lokale Tests und CI sollen dieselbe Version verwenden; `onnxruntime 1.32.0` hat kein CPython-3.15-Wheel.
 - **Code owns State, Modell interpretiert** (ADR-0002): Regeln (Sperrliste, Preise, Buchung, Validierung) liegen in `core.py` und werden vom Code erzwungen, nie nur im Prompt erbeten. Tools in `tools.py` bleiben dünne Wrapper und liefern Fakten, keine Sätze; ihre Docstrings sagen, WANN sie zu nutzen sind.
-- **GPT-Live hat zwei Instruction-Sets** (ADR-0001): Voice-Modell (Agenten-Instructions) und Backend-Modell (`BACKEND_INSTRUCTIONS`). Prompt-Änderungen betreffen beide Schichten.
+- **GPT-Live hat zwei Instruction-Sets** (ADR-0009): Voice-Modell (Agenten-Instructions) und Backend-Modell (`BACKEND_INSTRUCTIONS`). Prompt-Änderungen betreffen beide Schichten.
+- **Direkte OpenAI-Konfiguration** (ADR-0009): Externe Voice-IDs dürfen `openai/` tragen, das Plugin erhält nur den nackten Slug. BS-Modellvariablen haben Fallback auf die gemeinsamen Variablen. Die Standardroute ist global und bedeutet keine US-/EU-Zusage. Lokale Silero-VAD wird per Prewarm explizit übergeben; `parallel_tool_calls=False`, Reasoning zunächst `medium`, kein automatischer Provider-/Regionen-Fallback.
 - **SDK-Limit: eine `rtc_session` pro Prozess** (livekit-agents 1.9.7, gegen den installierten SDK verifiziert). Sprachvarianten laufen als **eigene Worker** mit `TELESALES_LANGUAGE` und eigenem Dispatch-Namen – niemals zwei Registrierungen im selben Prozess und keine globalen Sprach-Variablen (Vermischung vermeiden). Sprach-Texte: `prompts.py` (de) / `prompts_bs.py` (bs); Enum-Werte in Tool-Texten bleiben englisch (code-owned).
 - **Turn-Tests reihenfolge-unabhängig schreiben:** nach einer Antwort können noch Tool-Calls folgen — den Helfer `last_assistant_message()` aus `tests/agent/conftest.py` benutzen, nicht `expect[-1]`.
 - **LiveKit-Fakten nachschlagen statt raten:** vor LiveKit-Code `lk docs search "<thema>"` nutzen, CLI-Flags gegen `--help` prüfen. SDK und Docs ändern sich schnell.

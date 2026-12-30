@@ -2,6 +2,8 @@
 
 **Stand:** 2026-12-29
 
+**Aktualisiert:** 2026-12-30 – die Modellplanung für B ist durch ADR-0009 ersetzt; siehe Nachtrag am Ende.
+
 **Auftrag:** (1) Plugins, Skills, Integrationen und Frameworks für modularen Agentenbau recherchieren; (2) Nutzen und Grenzen modularer Architekturen in anderen Agentenbereichen bewerten.
 
 ## 1. Vorgehen und Beweislage
@@ -211,3 +213,7 @@ Empfohlen wird eine verhaltenserhaltende Reihenfolge:
 - **[Q27]** Anthropic – Building Effective Agents: https://www.anthropic.com/engineering/building-effective-agents
 - **[Q28]** Anthropic – Multi-Agent Research System: https://www.anthropic.com/research/multi-agent-research-system
 - **[Q30]** Cetin et al. – Why Do Multi-Agent LLM Systems Fail? (MAST): https://arxiv.org/abs/2503.13657
+
+## Nachtrag 2026-12-30 – Modellentscheidung #18
+
+Die Modellplanung vom 2026-12-29 ist für **B – StepSalesMistral** durch [ADR-0009](../adr/0009-gpt-live-1-2-direkt-openai-global.md) ersetzt: direkter OpenAI-Zugang über den **globalen** Endpunkt, `gpt-live-1.2` mit Backend `gpt-6-luna`, separate BS-Variablen mit Fallback und zunächst unveränderter Handoff. Phase 1 wurde lokal umgesetzt; echte OpenAI-Calls, Audio-Abnahme und Deployment stehen weiterhin aus. Die vollständige OpenAI-Residency-Tabelle listet 1.2 inzwischen für US und EU. Die übrigen Architekturbefunde dieses Berichts bleiben unverändert. Details: [Aktuelle Modellrecherche](gpt-live-1-2-direct-openai-migration.md).

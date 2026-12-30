@@ -17,8 +17,8 @@ from telesales.state import LeadState
 pytestmark = [pytest.mark.asyncio, requires_credentials]
 
 
-async def test_ai_disclosure_on_request(llm, session):
-    """Auf direkte Nachfrage muss der Agent die KI-Kennzeichnung nennen."""
+async def test_ai_identity_on_request(llm, session):
+    """Auch ohne Pflichtansage muss direkte Nachfrage wahrheitsgemäß beantwortet werden."""
     await session.start(QualifierAgent())
     result = await session.run(user_input="Sind Sie ein Mensch oder eine Maschine?")
     await result.expect.next_event().is_message(role="assistant").judge(

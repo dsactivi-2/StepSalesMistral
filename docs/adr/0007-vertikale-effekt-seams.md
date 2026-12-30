@@ -3,6 +3,8 @@ status: proposed
 ---
 # Vertikale Effekt-Seams und messbare Handoff-Grenzen
 
+**Nachtrag 2026-12-30:** Die in den Consequences genannte Modellplanung ist durch [ADR-0009](0009-gpt-live-1-2-direkt-openai-global.md) ersetzt; ADR-0001 ist dadurch nicht mehr der aktuelle Provider-ADR. Der übrige Vorschlag zu Effekt-Seams und Handoff-Messung bleibt unverändert.
+
 Kontext: B ist ein schlanker, deterministisch testbarer Prototyp mit begründeten Qualifier-/Sales-Agenten, aber lokalen Stubs statt nachgewiesener externer Buchungs-, Versand- und Transfer-Effekte. **Vorschlag:** die bestehende Modul- und Agentenstruktur vorerst behalten, keinen Repository-Großmerge und keine horizontale `interfaces/live/fake`-Schicht einführen. Externe Effekte werden erst mit konkretem Provider **pro Seam vertikal** als Interface + Live-Implementation + Fake + Contract-Tests gebaut; DE/BS-Handoff-Kontext und Latenz werden vor weiteren Struktureingriffen gemessen. Review, Approval, Receipt, Idempotenz, Outcome und Close erhalten code-eigene Nachweise.
 
 **Warum:** Die vorhandene Phasengrenze ist durch unterschiedliche Instructions/Tool-Rechte und einen Code-Guard gedeckt. Zugleich würden vorweggenommene Adapter und weitere Agenten Komplexität ohne zweite reale Implementation erzeugen. Die kritische Produktivlücke ist nicht zu wenig Modularität, sondern die fehlende Unterscheidung zwischen lokalen Stub-Erfolgen und committed externen Effekten.

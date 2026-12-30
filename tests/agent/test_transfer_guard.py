@@ -1,4 +1,4 @@
-"""Guard-Verdrahtung ohne LLM und ohne Credentials (Issue #9).
+"""Guard- und Start-Verdrahtung ohne LLM und ohne Credentials (Issue #9, PR #20).
 
 transfer_to_sales muss bei fehlender Voraussetzung ein Fakten-Dict statt
 einer Agent-Instanz zurückgeben: Das SDK löst nur bei Agent-Return einen
@@ -7,6 +7,7 @@ Modell die Tool-Ausgabe und antwortet. Genau diese Verdrahtung wird hier
 direkt an der rohen Tool-Funktion geprüft — deterministisch, kostenlos.
 """
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from livekit.agents import ChatContext
@@ -59,3 +60,45 @@ async def test_bs_transfer_mit_voraussetzung_liefert_sales_agent_bs():
     agent = QualifierAgentBs(chat_ctx=ChatContext())
     result = await QualifierAgentBs.transfer_to_sales._func(agent, _ctx(state))
     assert isinstance(result, SalesAgentBs)
+
+
+async def test_de_qualifier_on_enter_erzeugt_keinen_autostart():
+    """Ohne Session-Kontext darf on_enter keinen Reply erzeugen.
+
+    Der frühere Code griff über self.session.generate_reply auf eine aktive
+    Session zu und würde hier mit RuntimeError scheitern.
+    """
+    agent = QualifierAgent(chat_ctx=ChatContext())
+    await agent.on_enter()
+
+
+async def test_bs_qualifier_on_enter_erzeugt_keinen_autostart():
+    """BS wartet ebenfalls auf die erste Äußerung statt selbst zu beginnen."""
+    agent = QualifierAgentBs(chat_ctx=ChatContext())
+    await agent.on_enter()
+
+
+def _sales_reply_recorder():
+    generate_reply = AsyncMock()
+    agent = SimpleNamespace(
+        session=SimpleNamespace(userdata=LeadState(), generate_reply=generate_reply)
+    )
+    return agent, generate_reply
+
+
+async def test_de_sales_handoff_ohne_annahme_einer_frueheren_ki_ansage():
+    """Graphify PR #20: Die Übergabe setzt keine frühere KI-Ansage voraus."""
+    agent, generate_reply = _sales_reply_recorder()
+    await SalesAgent.on_enter(agent)
+    instructions = generate_reply.await_args.kwargs["instructions"]
+    assert "nenne dich nicht erneut als KI" not in instructions
+    assert "Übernimm das Gespräch mit einem kurzen Übergabe-Satz." in instructions
+
+
+async def test_bs_sales_handoff_ohne_annahme_einer_frueheren_ki_ansage():
+    """BS-Übergabe enthält ebenfalls keine KI-Wiederholungsannahme mehr."""
+    agent, generate_reply = _sales_reply_recorder()
+    await SalesAgentBs.on_enter(agent)
+    instructions = generate_reply.await_args.kwargs["instructions"]
+    assert "ne predstavljaj se ponovo" not in instructions
+    assert "Preuzmi razgovor jednom kratkom rečenicom za predaju." in instructions
