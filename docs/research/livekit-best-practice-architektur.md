@@ -109,10 +109,11 @@ Tests verwenden dasselbe Interface wie produktive Aufrufer und prüfen observabl
 
 ### 5.1 Warum der bestehende Phasen-Handoff vorerst bleibt
 
-- `agents.py:32-157` trennt Qualifier und Sales einschließlich DE/BS.
+- `agents.py:32-144` trennt Qualifier und Sales einschließlich DE/BS.
 - Qualifier hat 6 Tools inklusive Handoff, Sales 9; beide liegen im Doku-Ziel von etwa 5–10 Tools [L6].
 - Unterschiedliche Instructions und Tool-Rechte, eine natürliche zusammenfassbare Gesprächsgrenze und `guard_sales_transfer()` sind konkrete Split-Signale [L1].
-- `agents.py:110,157` nutzt `chat_ctx.copy(exclude_instructions=True)`; `SalesAgent.on_enter` ergänzt die State-Zusammenfassung. Das ist ein guter Vertrag, aber noch kein Messbeweis für vollständigen Faktentransfer.
+- `agents.py:100,144` nutzt `chat_ctx.copy(exclude_instructions=True)`; `SalesAgent.on_enter` ergänzt die State-Zusammenfassung. Das ist ein guter Vertrag, aber noch kein Messbeweis für vollständigen Faktentransfer.
+- Seit [ADR-0010](../adr/0010-outbound-wartet-auf-erste-aeusserung.md) erzeugen Qualifier DE/BS in `on_enter` keinen Reply und warten auf die erste Nutzeräußerung. Der Sales-Reply erfolgt weiterhin erst nach einem nutzerseitig ausgelösten Handoff.
 
 Ein Single-Agent mit dynamischen Tools bleibt eine Alternative, ist aber ohne DE/BS-Messung keine nachweisbare Verbesserung.
 

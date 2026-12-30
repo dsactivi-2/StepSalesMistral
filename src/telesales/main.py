@@ -87,7 +87,8 @@ _QUALIFIER = QUALIFIER_BY_LANG.get(_LANG, QualifierAgent)
 async def telesales_entry(ctx: agents.JobContext) -> None:
     """Ein rtc_session pro Prozess (SDK-Limit); Sprache kommt aus der Umgebung."""
     session = create_session(_LANG, vad=ctx.proc.userdata["vad"])
-    # Der Qualifier begrüßt in on_enter selbst (Outbound: Agent spricht zuerst).
+    # Der Qualifier wartet auf die erste Äußerung des Angerufenen; on_enter
+    # erzeugt bewusst keinen automatischen Begrüßungs-Reply.
     await session.start(room=ctx.room, agent=_QUALIFIER())
 
 

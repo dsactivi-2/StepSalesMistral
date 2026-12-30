@@ -8,12 +8,17 @@ verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
 **Aktueller Migrationsstand #18:** Die direkte OpenAI-/Silero-Verdrahtung und die
 deterministischen Tests sind umgesetzt. Der bisherige PR-Head `a1096c3` läuft als
 Worker in LiveKit Cloud; die Blocker-Fixes auf diesem Branch sind noch nicht deployed.
-Eine echte Gesprächs- und Audio-Abnahme steht noch aus. Entscheidungen und Quellen:
+Im aktuellen PR-#20-Arbeitsstand wird zusätzlich die automatische KI-Pflichtansage
+entfernt: Qualifier DE/BS warten auf die erste Äußerung des Angerufenen
+([ADR-0010](docs/adr/0010-outbound-wartet-auf-erste-aeusserung.md)); auch dieser
+Review-Fix ist noch nicht deployed. Eine echte Gesprächs- und Audio-Abnahme steht
+noch aus. Entscheidungen und Quellen:
 [ADR-0009](docs/adr/0009-gpt-live-1-2-direkt-openai-global.md) und [Modellrecherche](docs/research/gpt-live-1-2-direct-openai-migration.md).
 
 ## Was der Agent kann (Use Cases)
 
-- Begrüßung mit **KI-Pflichtansage** („Ich bin ein KI-Assistent und kein Mensch.“)
+- **Wartet auf die erste Äußerung** des Angerufenen („Hallo“ o. ä.) und reagiert erst danach — keine automatische Pflichtansage
+- **Wahrheitsgemäße KI-Auskunft**, wenn direkt nach Mensch oder Maschine gefragt wird
 - **Do-Not-Call-Sperrlisten-Prüfung** vor jedem Verkaufsgespräch (Code-Guardrail)
 - **Qualifizierung**: gesuchte Positionen, Stellenanzahl, Ansprechpartner
 - **Handoff** an einen Verkaufsagenten bei Interesse
@@ -155,9 +160,12 @@ noch nicht. Danach werden die IDs committed.
 - `OPENAI_API_KEY`, bezahlte Nutzungsstufe, Konto-/Projektberechtigung und
   gewünschte Datenroute mit dem tatsächlichen OpenAI-Konto prüfen.
 - DE/BS-Audio-Tests nach Kostenankündigung und ausdrücklicher Freigabe:
-  KI-Ansage, Handoff/Reconnect, Kontext, Barge-in, Tool-Reihenfolge und Storno.
+  Wartepause und erste Äußerung, direkte KI-Auskunft, Handoff/Reconnect, Kontext,
+  Barge-in, Tool-Reihenfolge und Storno.
 - `CRM_STUB` und `PACKAGES` in `core.py` durch echte APIs ersetzen
   (Signaturen behalten → Tools und Tests bleiben unverändert).
+- Rechtliche/vertragliche Vorgaben zur KI-Kennzeichnung mit dem Auftraggeber klären;
+  [ADR-0010](docs/adr/0010-outbound-wartet-auf-erste-aeusserung.md) ist keine Rechtsprüfung.
 - Outbound-Telefonie: LiveKit Phone Number oder SIP-Trunk + Dispatch-Regel
   (Docs: Telephony). Nummernkauf kostet — vorher klären.
 - Deploy: `lk agent create` / `lk agent deploy` (Details und Kosten vorher prüfen).
@@ -178,6 +186,12 @@ noch nicht. Danach werden die IDs committed.
   neuen Prompt-Regressionstests waren vor den jeweiligen Fixes nachweisbar rot
   (zuerst **2 failed**, in zwei Follow-ups je **1 failed**), danach grün.
   Dummy-Key und gemockte VAD, kein Netzwerk- oder Modell-Call.
+- Lokal ausgeführt für den PR-#20-Review-Fix am **30.12.2026, Start 13:12:18 UTC**:
+  Ruff `All checks passed!`; **82 passed in 0.31s** mit demselben deterministischen
+  Umfang. Python: **3.13.13**. Beide Scenario-YAML-Dateien (**10 DE / 7 BS**) und
+  der Workflow wurden geparst. Die neuen `wait_for_first_utterance`- und
+  `ai_identity_on_request`-Szenarien wurden **nicht ausgeführt**; ebenso wenig
+  LLM-Turn-Tests, Audio-Simulationen oder echte OpenAI-Calls.
 - Für den bisherigen PR-Head `a1096c3` belegt: LiveKit-Worker `Running`,
   Handshake und Workerstart. Das ist kein Nachweis eines vollständigen
   Gesprächs; die Blocker-Fixes auf diesem Branch sind nicht deployed.

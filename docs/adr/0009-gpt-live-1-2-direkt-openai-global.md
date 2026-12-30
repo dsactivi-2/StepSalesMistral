@@ -56,3 +56,5 @@ Die vollst채ndige OpenAI-Residency-Tabelle vom 2026-12-30 listet GPT-Live 1.2 f�
 ## Verifikationsgrenze
 
 Diese ADR dokumentiert die getroffene Architekturentscheidung, **nicht** einen erfolgten Produktiv-Call, eine Audio-Abnahme oder ein Deployment. Die jeweils tats채chlichen deterministischen und sp채teren Live-Pr체fungen werden in README, Agenten체bersicht und Research-Bericht getrennt nachgewiesen.
+
+**Nachtrag 2026-12-30:** Die in den Consequences genannte Beibehaltung der KI-Pflichtansage ist durch [ADR-0010](0010-outbound-wartet-auf-erste-aeusserung.md) ersetzt. Provider, Modelle, Route, VAD, Tool-Calling, Handoff und Fach-Guards bleiben von diesem Nachtrag unber체hrt.

@@ -10,7 +10,7 @@ from __future__ import annotations
 from livekit.agents import Agent, ChatContext, RunContext, function_tool
 
 from . import core, prompts_bs
-from .prompts import AI_DISCLOSURE, QUALIFIER_INSTRUCTIONS, SALES_INSTRUCTIONS
+from .prompts import QUALIFIER_INSTRUCTIONS, SALES_INSTRUCTIONS
 from .state import LeadState
 from .tools import (
     book_callback,
@@ -65,7 +65,7 @@ class SalesAgent(Agent):
 
 
 class QualifierAgent(Agent):
-    """Einstieg: Begrüßung mit KI-Pflichtansage, Sperrlisten-Check, Qualifizierung."""
+    """Einstieg: wartet auf die erste Äußerung, dann Sperrlisten-Check und Qualifizierung."""
 
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
@@ -78,16 +78,6 @@ class QualifierAgent(Agent):
                 log_call_outcome,
             ],
             chat_ctx=chat_ctx,
-        )
-
-    async def on_enter(self) -> None:
-        await self.session.generate_reply(
-            instructions=(
-                "Beginne das Outbound-Gespräch: Begrüße kurz, sage dann wörtlich "
-                f"den Satz '{AI_DISCLOSURE}' und nenne in einem kurzen Satz deinen "
-                "Namen und den Anlass des Anrufs (Stellenanzeigen für die Firma). "
-                "Frage am Ende kurz, ob du mit der Personalabteilung sprechen kannst."
-            )
         )
 
     @function_tool()
@@ -111,8 +101,8 @@ class QualifierAgent(Agent):
 
 
 # ── Bosnische Varianten (bs) ──────────────────────────────────────────────
-# Bewusst NICHT von den de-Klassen erben: eigene Instructions, eigene Tools,
-# eigenes on_enter. So können sich die Sprachvarianten nicht vermischen.
+# Bewusst NICHT von den de-Klassen erben: eigene Instructions und eigene Tools.
+# So können sich die Sprachvarianten nicht vermischen.
 # Fachlogik (core.py) und State (LeadState) bleiben gemeinsam genutzt.
 
 
@@ -134,7 +124,7 @@ class SalesAgentBs(Agent):
 
 
 class QualifierAgentBs(Agent):
-    """Bosnischer Einstieg: Begrüßung mit KI-Ansage, Sperrlisten-Check, Qualifizierung."""
+    """Bosnischer Einstieg: wartet auf die erste Äußerung, dann Prüfung und Qualifizierung."""
 
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
@@ -142,9 +132,6 @@ class QualifierAgentBs(Agent):
             tools=build_qualifier_tools_bs(),
             chat_ctx=chat_ctx,
         )
-
-    async def on_enter(self) -> None:
-        await self.session.generate_reply(instructions=prompts_bs.QUALIFIER_ON_ENTER)
 
     @function_tool(name="transfer_to_sales", description=prompts_bs.TRANSFER_TO_SALES_DESC)
     async def transfer_to_sales(self, context: RunContext) -> SalesAgentBs | dict:

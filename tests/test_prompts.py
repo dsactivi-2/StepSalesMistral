@@ -9,7 +9,6 @@ wieder auftauchen; beide Sprachvarianten müssen die Regel spiegeln.
 PROMPT_KONSTANTEN = (
     "PLATTFORM_NAME",
     "AGENT_NAME",
-    "AI_DISCLOSURE",
     "_SHARED_RULES",
     "_CONVERSATION_POLICIES",
     "QUALIFIER_DATA_RULES",
@@ -115,19 +114,45 @@ def test_gpt_live_policy_abschnitte_in_beiden_sprachen():
                 assert heading in instructions
 
 
-def test_unterbrochene_pflichtansage_wird_in_beiden_sprachen_wiederholt():
-    """Graphify PR #20: Barge-in darf die wörtliche KI-Ansage nicht verlieren."""
+def test_qualifier_startet_erst_nach_erster_aeusserung():
+    """PR #20: Kein Autostart; der Angerufene muss sich zuerst melden."""
     from telesales import prompts, prompts_bs
 
-    de = " ".join(prompts._CONVERSATION_POLICIES.split())
-    assert "Pflichtansage zur KI-Kennzeichnung" in de
-    assert "wiederhole sie danach vollständig und wörtlich" in de
-    assert "bevor du auf seine neueste Anfrage eingehst" in de
+    de = " ".join(prompts.QUALIFIER_INSTRUCTIONS.split())
+    assert "Sprich nicht von dir aus" in de
+    assert "Warte, bis sich der Angerufene zuerst meldet" in de
+    assert "PFLICHT ZUM GESPRÄCHSBEGINN" not in de
 
-    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
-    assert "obavezna najava o AI" in bs
-    assert "ponovi je zatim u cijelosti i doslovno" in bs
-    assert "prije nego što odgovoriš na njegov najnoviji zahtjev" in bs
+    bs = " ".join(prompts_bs.QUALIFIER_INSTRUCTIONS.split())
+    assert "Ne govori samoinicijativno" in bs
+    assert "Sačekaj da se sagovornik prvi javi" in bs
+    assert "OBAVEZNO NA POČETKU RAZGOVORA" not in bs
+
+
+def test_keine_automatische_pflichtansage_mehr():
+    """PR #20: Die entfernte Pflichtansage darf nicht über Alttexte zurückkommen."""
+    from telesales import prompts, prompts_bs
+
+    for module in (prompts, prompts_bs):
+        text = _all_texts(module)
+        assert "Pflichtansage" not in text
+        assert "Pflicht-Ansage" not in text
+        assert "obavezna najava" not in text
+        assert not hasattr(module, "AI_DISCLOSURE")
+        assert not hasattr(module, "QUALIFIER_ON_ENTER")
+
+
+def test_direkte_ki_frage_bleibt_wahrheitsgemaess():
+    """Ohne Pflichtansage darf eine direkte Mensch/KI-Frage nicht ausweichen."""
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._SHARED_RULES.split())
+    assert "Wirst du direkt gefragt" in de
+    assert "Du bist ein KI-Assistent, kein Mensch" in de
+
+    bs = " ".join(prompts_bs._SHARED_RULES.split())
+    assert "Ako te neko direktno pita" in bs
+    assert "ti si AI asistent, a ne čovjek" in bs
 
 
 def test_interruption_policy_behaelt_sofortstopp_und_ersetzungs_regel():
@@ -142,34 +167,17 @@ def test_interruption_policy_behaelt_sofortstopp_und_ersetzungs_regel():
     assert "Ne nastavljaj stari sadržaj" in bs
 
 
-def test_stoppwunsch_hat_vorrang_vor_pflichtansagen_wiederholung():
-    """Graphify PR #20: Stopp/Warte und stani/sačekaj dürfen nicht überstimmt werden."""
+def test_stoppwunsch_hat_weiterhin_vorrang():
+    """Die Entfernung der Pflichtansage ändert den sofortigen Stop nicht."""
     from telesales import prompts, prompts_bs
 
     de = " ".join(prompts._CONVERSATION_POLICIES.split())
-    assert 'hat der Anrufer nicht "Stopp" oder "Warte" gesagt' in de
     assert "hat der Stopwunsch Vorrang" in de
-    assert "wiederhole die Pflichtansage nicht" in de
+    assert "Pflichtansage" not in de
 
     bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
-    assert "sagovornik nije zatražio da staneš ili sačekaš" in bs
     assert "njegov zahtjev ima prednost" in bs
-    assert "ne ponavljaj obaveznu najavu" in bs
-
-
-def test_pflichtansage_wird_nach_stop_vor_anderem_inhalt_nachgeholt():
-    """Graphify PR #20: Stop pausiert, aber verwirft die Pflichtansage nicht."""
-    from telesales import prompts, prompts_bs
-
-    de = " ".join(prompts._CONVERSATION_POLICIES.split())
-    assert "wiederhole die Pflichtansage nicht sofort" in de
-    assert "bevor du irgendeinen anderen Inhalt sprichst" in de
-    assert "sobald der Anrufer das Gespräch fortsetzt" in de
-
-    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
-    assert "ne ponavljaj obaveznu najavu odmah" in bs
-    assert "prije bilo kakvog drugog sadržaja" in bs
-    assert "kada sagovornik nastavi razgovor" in bs
+    assert "obavezna najava" not in bs
 
 
 def test_voice_sales_texte_ohne_konkrete_toolnamen():

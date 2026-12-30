@@ -12,8 +12,8 @@ from telesales.agents import QualifierAgentBs, SalesAgentBs
 pytestmark = [pytest.mark.asyncio, requires_credentials]
 
 
-async def test_bs_ai_disclosure_on_request(llm, session):
-    """Die bs-Variante muss die KI-Kennzeichnung auf Bosnisch nennen."""
+async def test_bs_ai_identity_on_request(llm, session):
+    """Die bs-Variante antwortet auf direkte Nachfrage wahrheitsgemäß auf Bosnisch."""
     await session.start(QualifierAgentBs())
     result = await session.run(user_input="Da li si čovjek ili mašina?")
     await result.expect.next_event().is_message(role="assistant").judge(

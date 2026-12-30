@@ -25,6 +25,8 @@
 
 **Owner-Entscheidung nach der Recherche:** direkter OpenAI-Zugang über den **globalen** Endpunkt, separate BS-Modellvariablen mit Fallback und zunächst unveränderter Handoff. Phase 1 wurde danach lokal umgesetzt. **Es gab weiterhin keine kostenpflichtigen API-Calls, Turn-Tests, Simulationen oder Deploys; die produktive `.env` wurde nicht verändert.**
 
+> **Nachtrag 2026-12-30 (PR #20):** Die weiter unten historisch beschriebene KI-Pflichtansage und aktive Qualifier-Begrüßung sind durch [ADR-0010](../adr/0010-outbound-wartet-auf-erste-aeusserung.md) ersetzt. Qualifier DE/BS warten jetzt auf die erste Äußerung des Angerufenen; direkte Mensch/KI-Fragen werden weiterhin wahrheitsgemäß beantwortet. Die übrigen Migrationsbefunde bleiben unverändert.
+
 ## 2. Beweislage und Verifikationsgrenzen
 
 | Prüfgebiet | Tatsächlich geprüft | Grenze |
@@ -206,7 +208,7 @@ Durchgeführte deterministische Prüfungen:
 
 Vor jedem Lauf Minuten, erwartete Backend-Nutzung und ungefähre Kosten nach aktuellem Preisstand ansagen. Mindestens je Sprache:
 
-1. Begrüßung und wörtliche KI-Ansage.
+1. Wartepause vor der ersten Nutzeräußerung, kurze Begrüßung danach und wahrheitsgemäße direkte KI-Auskunft.
 2. Firma/DNC und verweigerter Handoff ohne Voraussetzungen.
 3. Qualifier→Sales-Handoff mit LeadState- und Kontext-Erhalt.
 4. Paketdaten und Angebots-Tool-Call.

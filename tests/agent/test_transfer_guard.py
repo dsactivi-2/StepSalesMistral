@@ -1,4 +1,4 @@
-"""Guard-Verdrahtung ohne LLM und ohne Credentials (Issue #9).
+"""Guard- und Start-Verdrahtung ohne LLM und ohne Credentials (Issue #9, PR #20).
 
 transfer_to_sales muss bei fehlender Voraussetzung ein Fakten-Dict statt
 einer Agent-Instanz zurückgeben: Das SDK löst nur bei Agent-Return einen
@@ -59,3 +59,19 @@ async def test_bs_transfer_mit_voraussetzung_liefert_sales_agent_bs():
     agent = QualifierAgentBs(chat_ctx=ChatContext())
     result = await QualifierAgentBs.transfer_to_sales._func(agent, _ctx(state))
     assert isinstance(result, SalesAgentBs)
+
+
+async def test_de_qualifier_on_enter_erzeugt_keinen_autostart():
+    """Ohne Session-Kontext darf on_enter keinen Reply erzeugen.
+
+    Der frühere Code griff über self.session.generate_reply auf eine aktive
+    Session zu und würde hier mit RuntimeError scheitern.
+    """
+    agent = QualifierAgent(chat_ctx=ChatContext())
+    await agent.on_enter()
+
+
+async def test_bs_qualifier_on_enter_erzeugt_keinen_autostart():
+    """BS wartet ebenfalls auf die erste Äußerung statt selbst zu beginnen."""
+    agent = QualifierAgentBs(chat_ctx=ChatContext())
+    await agent.on_enter()
