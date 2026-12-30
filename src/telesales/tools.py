@@ -176,8 +176,8 @@ async def log_call_outcome(
             "qualified", "pitch", "callback_booked", "callback_cancelled",
             "offer_sent", "declined", "do_not_call", "human_handoff",
         ],
-        "Gesprächsergebnis: 'qualified', 'pitch', 'callback_booked', 'offer_sent', "
-        "'declined', 'do_not_call' oder 'human_handoff'",
+        "Gesprächsergebnis: 'qualified', 'pitch', 'callback_booked', 'callback_cancelled', "
+        "'offer_sent', 'declined', 'do_not_call' oder 'human_handoff'",
     ],
 ) -> dict[str, Any]:
     """Protokolliert das Gesprächsergebnis.
@@ -352,8 +352,8 @@ async def _bs_log_call_outcome(
             "qualified", "pitch", "callback_booked", "callback_cancelled",
             "offer_sent", "declined", "do_not_call", "human_handoff",
         ],
-        "Ishod razgovora: 'qualified', 'pitch', 'callback_booked', 'offer_sent', "
-        "'declined', 'do_not_call' ili 'human_handoff'",
+        "Ishod razgovora: 'qualified', 'pitch', 'callback_booked', 'callback_cancelled', "
+        "'offer_sent', 'declined', 'do_not_call' ili 'human_handoff'",
     ],
 ) -> dict[str, Any]:
     """Bilježi ishod razgovora.

@@ -4,7 +4,9 @@ Diese Tests laufen überall (auch in CI ohne Credentials) und prüfen die
 Regeln, die der Code owns: Sperrliste, Katalog-Fakten, zweistufige Buchung,
 Validierungen, Omission-preserves.
 """
+import ast
 from datetime import datetime, timezone
+from pathlib import Path
 
 from telesales import core
 from telesales.state import LeadState
@@ -284,3 +286,71 @@ def test_outcome_callback_cancelled_ist_erlaubt():
     result = core.log_call_outcome(state, "callback_cancelled")
     assert result["ok"] is True
     assert state.call_outcome == "callback_cancelled"
+
+
+def test_neue_buchung_gibt_vorherige_proposal_frei():
+    state = _booked_state()
+    first_id = state.callback_proposal_id
+    assert first_id is not None
+    second = core.create_callback_proposal(
+        state, "2027-03-06T10:00:00+01:00", now=NOW
+    )
+    second_id = second["proposal_id"]
+
+    booked = core.book_callback(state, second_id, now=NOW)
+
+    assert booked["status"] == "booked"
+    assert state.proposals[first_id].booked is False
+    assert state.proposals[second_id].booked is True
+    assert state.callback_proposal_id == second_id
+    assert state.callback_at == second["slot_iso"]
+
+
+def test_storno_anderen_vorschlags_mit_gleichem_slot_wird_refused():
+    state = LeadState()
+    core.check_do_not_call(state, "Beispiel AG")
+    slot = "2027-03-05T10:00:00+01:00"
+    first = core.create_callback_proposal(state, slot, now=NOW)
+    second = core.create_callback_proposal(state, slot, now=NOW)
+    first_id = first["proposal_id"]
+    second_id = second["proposal_id"]
+    core.book_callback(state, first_id, now=NOW)
+    core.book_callback(state, second_id, now=NOW)
+    # Altzustand vor dem Fix: zwei Proposals mit identischem Slot sind gebucht.
+    state.proposals[first_id].booked = True
+
+    result = core.cancel_callback(state, first_id)
+
+    assert result["error"] == "not_booked"
+    assert state.proposals[first_id].booked is True
+    assert state.proposals[second_id].booked is True
+    assert state.callback_proposal_id == second_id
+    assert state.callback_at == slot
+
+
+def _tool_argument_description(function_name: str, argument_name: str) -> str:
+    """Liest Annotated-Metadaten ohne LiveKit-Import (CI bleibt frameworkfrei)."""
+    source = Path(__file__).resolve().parents[1] / "src" / "telesales" / "tools.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    function = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == function_name
+    )
+    argument = next(arg for arg in function.args.args if arg.arg == argument_name)
+    annotation = argument.annotation
+    assert isinstance(annotation, ast.Subscript)
+    assert isinstance(annotation.slice, ast.Tuple)
+    description = ast.literal_eval(annotation.slice.elts[1])
+    assert isinstance(description, str)
+    return description
+
+
+def test_de_outcome_beschreibung_enthaelt_callback_cancelled():
+    description = _tool_argument_description("log_call_outcome", "outcome")
+    assert "'callback_cancelled'" in description
+
+
+def test_bs_outcome_beschreibung_enthaelt_callback_cancelled():
+    description = _tool_argument_description("_bs_log_call_outcome", "outcome")
+    assert "'callback_cancelled'" in description

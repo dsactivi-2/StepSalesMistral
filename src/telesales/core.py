@@ -289,7 +289,10 @@ def create_callback_proposal(
 def book_callback(
     state: LeadState, proposal_id: str, now: datetime | None = None
 ) -> dict:
-    """Stufe 2: Proposal verbindlich buchen. Nur mit gültiger, offener ID."""
+    """Stufe 2: Proposal verbindlich buchen. Nur mit gültiger, offener ID.
+
+    Eine neue Buchung ersetzt die aktive Buchung und gibt deren Proposal frei.
+    """
     guard = _sales_guard(state)
     if guard:
         return guard
@@ -301,6 +304,9 @@ def book_callback(
     slot = datetime.fromisoformat(proposal.slot_iso)
     if slot <= _now(now):
         return {"error": "slot_in_past", "slot_iso": proposal.slot_iso}
+    previous = state.proposals.get(state.callback_proposal_id)
+    if previous is not None and previous is not proposal:
+        previous.booked = False
     proposal.booked = True
     state.callback_at = proposal.slot_iso
     state.callback_proposal_id = proposal_id
@@ -324,7 +330,11 @@ def cancel_callback(state: LeadState, proposal_id: str) -> dict:
     proposal = state.proposals.get(proposal_id)
     if proposal is None:
         return {"error": "unknown_proposal", "proposal_id": proposal_id}
-    if not proposal.booked or state.callback_at != proposal.slot_iso:
+    if (
+        not proposal.booked
+        or state.callback_at != proposal.slot_iso
+        or state.callback_proposal_id != proposal_id
+    ):
         return {
             "error": "not_booked",
             "proposal_id": proposal_id,
