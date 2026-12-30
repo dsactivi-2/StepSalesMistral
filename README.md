@@ -78,7 +78,7 @@ TELESALES_LANGUAGE=bs lk agent dev      # Terminal 2: Bosnisch (Dispatch-Name: s
   Die offizielle OpenAI-Tabelle führt deutsche Stimmen (`nuri`, `juni`, `flitz`),
   aber kein Bosnisch. DE/BS-Sprachqualität bleibt per Hörtest zu verifizieren.
 - **Tests:** `tests/agent/test_agent_bs.py` (3 Turn-Tests, nicht Teil des
-  deterministischen Laufs) · `scenarios.bs.yaml` (6 vorbereitete Szenarien).
+  deterministischen Laufs) · `scenarios.bs.yaml` (7 vorbereitete Szenarien).
 
 ## Schnellstart
 
@@ -170,14 +170,14 @@ noch nicht. Danach werden die IDs committed.
   und installierte CLI-Hilfe.
 - Installierte Versionen geprüft: `livekit-agents 1.9.7`,
   `livekit-plugins-openai 1.9.7`, `livekit-plugins-silero 1.9.7`.
-- Lokal ausgeführt in #18 am **30.12.2026, Start 04:49:08 UTC**: Ruff
-  `All checks passed!`; **77 passed in 0.23s** mit `tests/test_core.py`,
+- Lokal ausgeführt in #18 am **30.12.2026, Start 04:57:25 UTC**: Ruff
+  `All checks passed!`; **78 passed in 0.27s** mit `tests/test_core.py`,
   `tests/test_prompts.py`, `tests/test_models.py` und
   `tests/agent/test_transfer_guard.py`. Python-Pin und Laufzeit: **3.13.13**.
-  Beide Scenario-YAML-Dateien (**9 DE / 6 BS**) erfolgreich geparst. Die zwei
-  neuen Prompt-Regressionstests waren auf der GitHub-Basis `a1096c3` vor dem
-  Fix **2 failed**, danach grün. Dummy-Key und gemockte VAD, kein Netzwerk-
-  oder Modell-Call.
+  Beide Scenario-YAML-Dateien (**10 DE / 7 BS**) erfolgreich geparst. Die drei
+  neuen Prompt-Regressionstests waren vor den jeweiligen Fixes nachweisbar rot
+  (zuerst **2 failed**, Follow-up **1 failed**), danach grün. Dummy-Key und
+  gemockte VAD, kein Netzwerk- oder Modell-Call.
 - Für den bisherigen PR-Head `a1096c3` belegt: LiveKit-Worker `Running`,
   Handshake und Workerstart. Das ist kein Nachweis eines vollständigen
   Gesprächs; die Blocker-Fixes auf diesem Branch sind nicht deployed.

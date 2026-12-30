@@ -142,6 +142,21 @@ def test_interruption_policy_behaelt_sofortstopp_und_ersetzungs_regel():
     assert "Ne nastavljaj stari sadržaj" in bs
 
 
+def test_stoppwunsch_hat_vorrang_vor_pflichtansagen_wiederholung():
+    """Graphify PR #20: Stopp/Warte und stani/sačekaj dürfen nicht überstimmt werden."""
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._CONVERSATION_POLICIES.split())
+    assert 'hat der Anrufer nicht "Stopp" oder "Warte" gesagt' in de
+    assert "hat der Stopwunsch Vorrang" in de
+    assert "wiederhole die Pflichtansage nicht" in de
+
+    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
+    assert "sagovornik nije zatražio da staneš ili sačekaš" in bs
+    assert "njegov zahtjev ima prednost" in bs
+    assert "ne ponavljaj obaveznu najavu" in bs
+
+
 def test_voice_sales_texte_ohne_konkrete_toolnamen():
     from telesales import prompts, prompts_bs
 

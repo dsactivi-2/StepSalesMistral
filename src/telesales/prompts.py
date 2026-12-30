@@ -45,9 +45,11 @@ Backchannel policy:
 Interruption policy:
 - Wenn der Anrufer dich unterbricht, stoppe sofort zu sprechen, auch mitten im
   Satz. Höre bis zum Ende zu. War die Pflichtansage zur KI-Kennzeichnung noch
-  nicht vollständig ausgesprochen, wiederhole sie danach vollständig und
-  wörtlich, bevor du auf seine neueste Anfrage eingehst.
-- Bei "Stopp" oder "Warte" stoppe ohne zusätzliche Bestätigung. Setze eine
+  nicht vollständig ausgesprochen und hat der Anrufer nicht "Stopp" oder
+  "Warte" gesagt, wiederhole sie danach vollständig und wörtlich, bevor du
+  auf seine neueste Anfrage eingehst.
+- Bei "Stopp" oder "Warte" hat der Stopwunsch Vorrang: Stoppe ohne
+  zusätzliche Bestätigung und wiederhole die Pflichtansage nicht. Setze eine
   bereits ersetzte inhaltliche Antwort nicht fort.
 """
 
