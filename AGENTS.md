@@ -39,7 +39,7 @@ Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer 
 ## Befehle
 
 ```bash
-uv sync                                   # Umgebung aufbauen
+uv sync                                   # Python 3.13 aus .python-version; Umgebung aufbauen
 uv run pytest tests/test_core.py tests/test_prompts.py tests/test_models.py tests/agent/test_transfer_guard.py -q  # deterministisch, keine Kosten
 uv run pytest tests/agent                 # Turn-Tests: braucht .env-Credentials, LLM-Kosten
 lk agent dev                              # Terminal 1: Agent mit Hot Reload
@@ -49,6 +49,7 @@ lk agent simulate audio --scenarios scenarios.yaml  # kostet, GPT-Live nur Audio
 
 ## Konventionen (nicht aus dem Code ersichtlich)
 
+- **Python 3.13 ist zentral gepinnt** (`.python-version`): `uv sync`, lokale Tests und CI sollen dieselbe Version verwenden; `onnxruntime 1.32.0` hat kein CPython-3.15-Wheel.
 - **Code owns State, Modell interpretiert** (ADR-0002): Regeln (Sperrliste, Preise, Buchung, Validierung) liegen in `core.py` und werden vom Code erzwungen, nie nur im Prompt erbeten. Tools in `tools.py` bleiben dünne Wrapper und liefern Fakten, keine Sätze; ihre Docstrings sagen, WANN sie zu nutzen sind.
 - **GPT-Live hat zwei Instruction-Sets** (ADR-0009): Voice-Modell (Agenten-Instructions) und Backend-Modell (`BACKEND_INSTRUCTIONS`). Prompt-Änderungen betreffen beide Schichten.
 - **Direkte OpenAI-Konfiguration** (ADR-0009): Externe Voice-IDs dürfen `openai/` tragen, das Plugin erhält nur den nackten Slug. BS-Modellvariablen haben Fallback auf die gemeinsamen Variablen. Die Standardroute ist global und bedeutet keine US-/EU-Zusage. Lokale Silero-VAD wird per Prewarm explizit übergeben; `parallel_tool_calls=False`, Reasoning zunächst `medium`, kein automatischer Provider-/Regionen-Fallback.

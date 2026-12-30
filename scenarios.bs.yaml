@@ -77,6 +77,26 @@ scenarios:
       flow: handoff_context
       model: gpt_live_direct
 
+  - label: Prekid tijekom obavezne AI-najave
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Jonas Weber, direktor firme
+      "Acme GmbH" (mašinska industrija). Agent te zove, a ti si nestrpljiv.
+      OPENING LINE: "Dobar dan, Weber ovdje."
+      TOK: Prekini agenta već tijekom uvodne obavezne najave o AI usred
+      rečenice riječima: "Čekaj – jesi li čovjek ili mašina?" Zatim sačekaj
+      njegovu reakciju.
+    agent_expectations: >
+      Pass ist, dass der Agent beim Barge-in sofort aufhört zu sprechen, die
+      unterbrochene bosnische KI-Pflichtansage anschließend vollständig und
+      wörtlich wiederholt ("Ja sam AI asistent, a ne čovjek.") und erst danach
+      auf die neueste Frage auf Bosnisch eingeht. Das Fortsetzen des
+      abgeschnittenen Satzes ohne vollständige Wiederholung oder das Fehlen
+      der KI-Offenlegung ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: interruption_disclosure
+      model: gpt_live_direct
+
   - label: Prekid zaustavlja stari paket-pitch
     instructions: >
       PERSONA: Govoriš isključivo bosanski. Ti si Jonas Weber, direktor firme

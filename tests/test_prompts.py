@@ -115,6 +115,33 @@ def test_gpt_live_policy_abschnitte_in_beiden_sprachen():
                 assert heading in instructions
 
 
+def test_unterbrochene_pflichtansage_wird_in_beiden_sprachen_wiederholt():
+    """Graphify PR #20: Barge-in darf die wörtliche KI-Ansage nicht verlieren."""
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._CONVERSATION_POLICIES.split())
+    assert "Pflichtansage zur KI-Kennzeichnung" in de
+    assert "wiederhole sie danach vollständig und wörtlich" in de
+    assert "bevor du auf seine neueste Anfrage eingehst" in de
+
+    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
+    assert "obavezna najava o AI" in bs
+    assert "ponovi je zatim u cijelosti i doslovno" in bs
+    assert "prije nego što odgovoriš na njegov najnoviji zahtjev" in bs
+
+
+def test_interruption_policy_behaelt_sofortstopp_und_ersetzungs_regel():
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._CONVERSATION_POLICIES.split())
+    assert "stoppe sofort zu sprechen" in de
+    assert "bereits ersetzte inhaltliche Antwort nicht fort" in de
+
+    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
+    assert "odmah prestani govoriti" in bs
+    assert "Ne nastavljaj stari sadržaj" in bs
+
+
 def test_voice_sales_texte_ohne_konkrete_toolnamen():
     from telesales import prompts, prompts_bs
 

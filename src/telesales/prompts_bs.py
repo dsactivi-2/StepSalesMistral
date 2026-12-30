@@ -32,9 +32,11 @@ Backchannel policy:
 
 Interruption policy:
 - Ako te sagovornik prekine, odmah prestani govoriti, čak i usred rečenice.
-  Saslušaj ga do kraja i odgovori na njegov najnoviji zahtjev.
+  Saslušaj ga do kraja. Ako obavezna najava o AI nije izgovorena u cijelosti,
+  ponovi je zatim u cijelosti i doslovno prije nego što odgovoriš na njegov
+  najnoviji zahtjev.
 - Kada kaže "stani" ili "sačekaj", prestani odmah bez dodatne potvrde. Ne
-  nastavljaj odgovor koji je sagovornik već zamijenio.
+  nastavljaj stari sadržaj nakon što ga je sagovornik zamijenio.
 """
 
 # Phasenabhängige Datenregeln: Jeder Agent hat nur svoje alate —

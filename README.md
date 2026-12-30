@@ -6,8 +6,10 @@ verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
 **OpenAI** mit globalem Endpunkt; Backend-Modell: **`gpt-6-luna`**.
 
 **Aktueller Migrationsstand #18:** Die direkte OpenAI-/Silero-Verdrahtung und die
-deterministischen Tests sind umgesetzt. Echte OpenAI-Calls, Audio-Abnahme und
-Deployment sind **noch nicht erfolgt**. Entscheidungen und Quellen: [ADR-0009](docs/adr/0009-gpt-live-1-2-direkt-openai-global.md) und [Modellrecherche](docs/research/gpt-live-1-2-direct-openai-migration.md).
+deterministischen Tests sind umgesetzt. Der bisherige PR-Head `a1096c3` läuft als
+Worker in LiveKit Cloud; die Blocker-Fixes auf diesem Branch sind noch nicht deployed.
+Eine echte Gesprächs- und Audio-Abnahme steht noch aus. Entscheidungen und Quellen:
+[ADR-0009](docs/adr/0009-gpt-live-1-2-direkt-openai-global.md) und [Modellrecherche](docs/research/gpt-live-1-2-direct-openai-migration.md).
 
 ## Was der Agent kann (Use Cases)
 
@@ -76,7 +78,7 @@ TELESALES_LANGUAGE=bs lk agent dev      # Terminal 2: Bosnisch (Dispatch-Name: s
   Die offizielle OpenAI-Tabelle führt deutsche Stimmen (`nuri`, `juni`, `flitz`),
   aber kein Bosnisch. DE/BS-Sprachqualität bleibt per Hörtest zu verifizieren.
 - **Tests:** `tests/agent/test_agent_bs.py` (3 Turn-Tests, nicht Teil des
-  deterministischen Laufs) · `scenarios.bs.yaml` (5 vorbereitete Szenarien).
+  deterministischen Laufs) · `scenarios.bs.yaml` (6 vorbereitete Szenarien).
 
 ## Schnellstart
 
@@ -88,11 +90,13 @@ Manuell:
 
 ```bash
 cp .env.example .env       # LiveKit-Transport und OPENAI_API_KEY eintragen
-uv sync                    # installiert auch OpenAI- und Silero-Plugins
+uv sync                    # Python 3.13 gemäß .python-version + OpenAI-/Silero-Plugins
 lk cloud auth              # Browser-Bestätigung nötig
 lk agent dev               # Terminal 1: Agent mit Hot Reload
 lk agent console           # Terminal 2: mit dem Agenten sprechen
 ```
+
+Python ist über [`.python-version`](.python-version) auf **3.13** gepinnt. Das verhindert, dass `uv` lokal oder auf einem externen Mac-Runner eine Version ohne passende `onnxruntime`-Wheels wählt.
 
 ## Testen
 
@@ -166,10 +170,17 @@ noch nicht. Danach werden die IDs committed.
   und installierte CLI-Hilfe.
 - Installierte Versionen geprüft: `livekit-agents 1.9.7`,
   `livekit-plugins-openai 1.9.7`, `livekit-plugins-silero 1.9.7`.
-- Lokal ausgeführt in #18: Ruff `All checks passed!`; **75 passed** mit
-  `tests/test_core.py`, `tests/test_prompts.py`, `tests/test_models.py` und
-  `tests/agent/test_transfer_guard.py`; beide Scenario-YAML-Dateien erfolgreich
-  geparst. Direktes Plugin-Objekt mit Dummy-Key konstruiert, kein Netzwerkcall.
-- **Nicht ausgeführt:** echte OpenAI-Calls, LLM-Turn-Tests, Audio-Simulationen,
-  Telefonie und Deployment. Die Audioqualität von `marin` in DE und BS sowie
-  die Konto-Verfügbarkeit von `gpt-live-1.2`/`gpt-6-luna` sind nicht verifiziert.
+- Lokal ausgeführt in #18 am **30.12.2026, Start 04:49:08 UTC**: Ruff
+  `All checks passed!`; **77 passed in 0.23s** mit `tests/test_core.py`,
+  `tests/test_prompts.py`, `tests/test_models.py` und
+  `tests/agent/test_transfer_guard.py`. Python-Pin und Laufzeit: **3.13.13**.
+  Beide Scenario-YAML-Dateien (**9 DE / 6 BS**) erfolgreich geparst. Die zwei
+  neuen Prompt-Regressionstests waren auf der GitHub-Basis `a1096c3` vor dem
+  Fix **2 failed**, danach grün. Dummy-Key und gemockte VAD, kein Netzwerk-
+  oder Modell-Call.
+- Für den bisherigen PR-Head `a1096c3` belegt: LiveKit-Worker `Running`,
+  Handshake und Workerstart. Das ist kein Nachweis eines vollständigen
+  Gesprächs; die Blocker-Fixes auf diesem Branch sind nicht deployed.
+- **Nicht ausgeführt:** echte OpenAI-Gespräche, LLM-Turn-Tests,
+  Audio-Simulationen und Telefonie. Die Audioqualität von `marin` in DE und BS
+  sowie echte Antworten von `gpt-live-1.2`/`gpt-6-luna` sind nicht verifiziert.

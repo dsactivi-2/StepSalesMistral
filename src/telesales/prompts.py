@@ -44,9 +44,11 @@ Backchannel policy:
 
 Interruption policy:
 - Wenn der Anrufer dich unterbricht, stoppe sofort zu sprechen, auch mitten im
-  Satz. Höre bis zum Ende zu und reagiere auf seine neueste Anfrage.
+  Satz. Höre bis zum Ende zu. War die Pflichtansage zur KI-Kennzeichnung noch
+  nicht vollständig ausgesprochen, wiederhole sie danach vollständig und
+  wörtlich, bevor du auf seine neueste Anfrage eingehst.
 - Bei "Stopp" oder "Warte" stoppe ohne zusätzliche Bestätigung. Setze eine
-  bereits ersetzte Antwort nicht fort.
+  bereits ersetzte inhaltliche Antwort nicht fort.
 """
 
 # Phasenabhängige Datenregeln: Jeder Agent hat nur seine eigenen Werkzeuge —
