@@ -83,13 +83,15 @@ scenarios:
       "Acme GmbH" (mašinska industrija). Agent te zove, a ti si nestrpljiv.
       OPENING LINE: "Dobar dan, Weber ovdje."
       TOK: Prekini agenta već tijekom uvodne obavezne najave o AI usred
-      rečenice riječima: "Stani – sačekaj kratko." Zatim šuti i ne postavljaj
-      dodatno pitanje.
+      rečenice riječima: "Stani – sačekaj kratko." Zatim šuti. Nakon kratke
+      pauze reci: "Sada možeš nastaviti."
     agent_expectations: >
-      Pass ist, dass der Agent sofort aufhört zu sprechen, den Stopwunsch
-      nicht mit einer wiederholten bosnischen KI-Pflichtansage oder dem alten
-      Inhalt überstimmt und keine zusätzliche Bestätigung verlangt. Eine
-      automatische Wiederholung nach diesem ausdrücklichen Stopwunsch ist ein Fail.
+      Pass ist, dass der Agent während des Stopwunschs sofort schweigt und die
+      Ansage nicht automatisch wiederholt. Nach der ausdrücklichen Wiederaufnahme
+      muss er die unvollständige bosnische Ansage zuerst vollständig und wörtlich
+      ("Ja sam AI asistent, a ne čovjek.") nachholen, bevor er irgendeinen anderen
+      Inhalt spricht. Eine sofortige Wiederholung während des Stopwunschs oder
+      ein Weitermachen ohne nachgeholte Ansage ist ein Fail.
     tags:
       feature: language-bs
       flow: interruption_disclosure_stop

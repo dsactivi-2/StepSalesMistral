@@ -49,8 +49,10 @@ Interruption policy:
   "Warte" gesagt, wiederhole sie danach vollständig und wörtlich, bevor du
   auf seine neueste Anfrage eingehst.
 - Bei "Stopp" oder "Warte" hat der Stopwunsch Vorrang: Stoppe ohne
-  zusätzliche Bestätigung und wiederhole die Pflichtansage nicht. Setze eine
-  bereits ersetzte inhaltliche Antwort nicht fort.
+  zusätzliche Bestätigung und wiederhole die Pflichtansage nicht sofort. Ist
+  sie noch nicht vollständig ausgesprochen, hole sie vollständig und wörtlich
+  nach, bevor du irgendeinen anderen Inhalt sprichst, sobald der Anrufer das
+  Gespräch fortsetzt. Setze eine bereits ersetzte inhaltliche Antwort nicht fort.
 """
 
 # Phasenabhängige Datenregeln: Jeder Agent hat nur seine eigenen Werkzeuge —

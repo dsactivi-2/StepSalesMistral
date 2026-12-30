@@ -170,14 +170,14 @@ noch nicht. Danach werden die IDs committed.
   und installierte CLI-Hilfe.
 - Installierte Versionen geprüft: `livekit-agents 1.9.7`,
   `livekit-plugins-openai 1.9.7`, `livekit-plugins-silero 1.9.7`.
-- Lokal ausgeführt in #18 am **30.12.2026, Start 04:57:25 UTC**: Ruff
-  `All checks passed!`; **78 passed in 0.27s** mit `tests/test_core.py`,
+- Lokal ausgeführt in #18 am **30.12.2026, Start 05:09:03 UTC**: Ruff
+  `All checks passed!`; **79 passed in 0.39s** mit `tests/test_core.py`,
   `tests/test_prompts.py`, `tests/test_models.py` und
   `tests/agent/test_transfer_guard.py`. Python-Pin und Laufzeit: **3.13.13**.
-  Beide Scenario-YAML-Dateien (**10 DE / 7 BS**) erfolgreich geparst. Die drei
+  Beide Scenario-YAML-Dateien (**10 DE / 7 BS**) erfolgreich geparst. Die vier
   neuen Prompt-Regressionstests waren vor den jeweiligen Fixes nachweisbar rot
-  (zuerst **2 failed**, Follow-up **1 failed**), danach grün. Dummy-Key und
-  gemockte VAD, kein Netzwerk- oder Modell-Call.
+  (zuerst **2 failed**, in zwei Follow-ups je **1 failed**), danach grün.
+  Dummy-Key und gemockte VAD, kein Netzwerk- oder Modell-Call.
 - Für den bisherigen PR-Head `a1096c3` belegt: LiveKit-Worker `Running`,
   Handshake und Workerstart. Das ist kein Nachweis eines vollständigen
   Gesprächs; die Blocker-Fixes auf diesem Branch sind nicht deployed.

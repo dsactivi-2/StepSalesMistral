@@ -157,6 +157,21 @@ def test_stoppwunsch_hat_vorrang_vor_pflichtansagen_wiederholung():
     assert "ne ponavljaj obaveznu najavu" in bs
 
 
+def test_pflichtansage_wird_nach_stop_vor_anderem_inhalt_nachgeholt():
+    """Graphify PR #20: Stop pausiert, aber verwirft die Pflichtansage nicht."""
+    from telesales import prompts, prompts_bs
+
+    de = " ".join(prompts._CONVERSATION_POLICIES.split())
+    assert "wiederhole die Pflichtansage nicht sofort" in de
+    assert "bevor du irgendeinen anderen Inhalt sprichst" in de
+    assert "sobald der Anrufer das Gespräch fortsetzt" in de
+
+    bs = " ".join(prompts_bs._CONVERSATION_POLICIES.split())
+    assert "ne ponavljaj obaveznu najavu odmah" in bs
+    assert "prije bilo kakvog drugog sadržaja" in bs
+    assert "kada sagovornik nastavi razgovor" in bs
+
+
 def test_voice_sales_texte_ohne_konkrete_toolnamen():
     from telesales import prompts, prompts_bs
 

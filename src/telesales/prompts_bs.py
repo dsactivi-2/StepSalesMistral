@@ -36,8 +36,10 @@ Interruption policy:
   sagovornik nije zatražio da staneš ili sačekaš, ponovi je zatim u cijelosti i
   doslovno prije nego što odgovoriš na njegov najnoviji zahtjev.
 - Kada kaže "stani" ili "sačekaj", njegov zahtjev ima prednost: prestani odmah
-  bez dodatne potvrde i ne ponavljaj obaveznu najavu. Ne nastavljaj stari
-  sadržaj nakon što ga je sagovornik zamijenio.
+  bez dodatne potvrde i ne ponavljaj obaveznu najavu odmah. Ako nije izgovorena
+  u cijelosti, izgovori je u cijelosti i doslovno prije bilo kakvog drugog
+  sadržaja kada sagovornik nastavi razgovor. Ne nastavljaj stari sadržaj nakon
+  što ga je sagovornik zamijenio.
 """
 
 # Phasenabhängige Datenregeln: Jeder Agent hat nur svoje alate —
