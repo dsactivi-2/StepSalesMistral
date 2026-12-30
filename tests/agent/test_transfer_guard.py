@@ -7,6 +7,7 @@ Modell die Tool-Ausgabe und antwortet. Genau diese Verdrahtung wird hier
 direkt an der rohen Tool-Funktion geprüft — deterministisch, kostenlos.
 """
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from livekit.agents import ChatContext
@@ -75,3 +76,29 @@ async def test_bs_qualifier_on_enter_erzeugt_keinen_autostart():
     """BS wartet ebenfalls auf die erste Äußerung statt selbst zu beginnen."""
     agent = QualifierAgentBs(chat_ctx=ChatContext())
     await agent.on_enter()
+
+
+def _sales_reply_recorder():
+    generate_reply = AsyncMock()
+    agent = SimpleNamespace(
+        session=SimpleNamespace(userdata=LeadState(), generate_reply=generate_reply)
+    )
+    return agent, generate_reply
+
+
+async def test_de_sales_handoff_ohne_annahme_einer_frueheren_ki_ansage():
+    """Graphify PR #20: Die Übergabe setzt keine frühere KI-Ansage voraus."""
+    agent, generate_reply = _sales_reply_recorder()
+    await SalesAgent.on_enter(agent)
+    instructions = generate_reply.await_args.kwargs["instructions"]
+    assert "nenne dich nicht erneut als KI" not in instructions
+    assert "Übernimm das Gespräch mit einem kurzen Übergabe-Satz." in instructions
+
+
+async def test_bs_sales_handoff_ohne_annahme_einer_frueheren_ki_ansage():
+    """BS-Übergabe enthält ebenfalls keine KI-Wiederholungsannahme mehr."""
+    agent, generate_reply = _sales_reply_recorder()
+    await SalesAgentBs.on_enter(agent)
+    instructions = generate_reply.await_args.kwargs["instructions"]
+    assert "ne predstavljaj se ponovo" not in instructions
+    assert "Preuzmi razgovor jednom kratkom rečenicom za predaju." in instructions

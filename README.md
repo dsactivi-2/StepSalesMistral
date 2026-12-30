@@ -198,6 +198,10 @@ noch nicht. Danach werden die IDs committed.
   [52758467052](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52758467052)
   ebenfalls **82 passed in 2.08s**. Der externe Mac-Status meldet **11 Prüfungen
   bestanden** mit der bekannten Notiz `uv.lock: pillow 13.0.0`.
+- Lokaler Graphify-Follow-up am **30.12.2026, Start 13:35:01 UTC**:
+  **84 passed in 0.36s**, Ruff `All checks passed!`. Die Sales-Übergabe in DE/BS
+  enthält keine Annahme mehr, dass zuvor eine KI-Ansage erfolgt ist. Turn-Tests,
+  Audio-Simulationen und echte OpenAI-Calls wurden nicht ausgeführt.
 - Für den bisherigen PR-Head `a1096c3` belegt: LiveKit-Worker `Running`,
   Handshake und Workerstart. Das ist kein Nachweis eines vollständigen
   Gesprächs; die Blocker-Fixes auf diesem Branch sind nicht deployed.

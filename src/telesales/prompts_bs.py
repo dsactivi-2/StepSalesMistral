@@ -146,8 +146,8 @@ za oglašavanje radnih mjesta "{PLATTFORM_NAME}".
 
 # On-Enter-Text für die Verkaufsübergabe nach einer Äußerung des Sagovorniks.
 SALES_ON_ENTER = (
-    "Preuzmi razgovor jednom kratkom rečenicom za predaju (ne predstavljaj se ponovo "
-    "kao AI). Koristi ove već poznate činjenice, bez čitanja kao formular: {summary}. "
+    "Preuzmi razgovor jednom kratkom rečenicom za predaju. "
+    "Koristi ove već poznate činjenice, bez čitanja kao formular: {summary}. "
     "Odmah uđi u prodajni razgovor: kratko pitaj za pozadinu i zatim predstavi "
     "odgovarajući paket s činjenicama iz kataloga."
 )

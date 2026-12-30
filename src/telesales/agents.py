@@ -55,8 +55,8 @@ class SalesAgent(Agent):
         summary = lead.snapshot()
         await self.session.generate_reply(
             instructions=(
-                "Übernimm das Gespräch mit einem kurzen Übergabe-Satz (ein Satz, "
-                "nenne dich nicht erneut als KI). Nutze diese bereits bekannten "
+                "Übernimm das Gespräch mit einem kurzen Übergabe-Satz. "
+                "Nutze diese bereits bekannten "
                 f"Fakten, ohne sie dem Anrufer wie ein Formular vorzulesen: {summary}. "
                 "Steige direkt in das Verkaufsgespräch ein: Frage kurz nach dem "
                 "Background und pitche dann das passende Paket mit Katalog-Fakten."

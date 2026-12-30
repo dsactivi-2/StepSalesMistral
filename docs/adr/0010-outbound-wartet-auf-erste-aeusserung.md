@@ -18,7 +18,7 @@ Der Qualifier begann bisher über `on_enter` mit `session.generate_reply()` und 
 1. `QualifierAgent` und `QualifierAgentBs` erzeugen in `on_enter` keinen Reply mehr. Sie warten auf eine erste Äußerung wie „Hallo“, „Guten Tag“ oder „Dobar dan“.
 2. Erst nach dieser Äußerung begrüßt der Qualifier kurz und nennt Name und Anlass des Anrufs. Es gibt keine automatische KI-Pflichtansage und keine `AI_DISCLOSURE`-/`QUALIFIER_ON_ENTER`-Konstante mehr.
 3. Wird direkt nach Mensch oder KI gefragt, antworten beide Sprachvarianten weiterhin wahrheitsgemäß und kurz, dass sie ein KI-Assistent und kein Mensch sind.
-4. Der Qualifier→Sales-Handoff bleibt unverändert. Er wird durch eine Äußerung des Angerufenen ausgelöst; die Verkaufsübergabe ist daher kein unangefragter Gesprächsbeginn.
+4. Der Qualifier→Sales-Handoff bleibt fachlich unverändert. Er wird durch eine Äußerung des Angerufenen ausgelöst; die Verkaufsübergabe ist daher kein unangefragter Gesprächsbeginn. Die Formulierung „nicht erneut als KI“ wird aus beiden Übergabe-Texten entfernt, weil keine frühere KI-Ansage mehr vorausgesetzt wird.
 
 ## Warum
 
