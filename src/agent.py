@@ -2,7 +2,7 @@
 
 Die LiveKit-CLI sucht den Entrypoint standardmäßig u. a. unter src/agent.py
 (Doku: "The default template assumes src/agent.py for Python projects").
-Die eigentliche Verdrahtung (Session, DuplexModel, Agenten) liegt in
+Die eigentliche Verdrahtung (Session, GPTLiveModel, Agenten) liegt in
 telesales/main.py — diese Datei ist nur der dünne Einstieg, damit die
 Standard-Erkennung der CLI funktioniert. Alternativ geht auch der
 explizite Aufruf: lk agent dev src/agent.py

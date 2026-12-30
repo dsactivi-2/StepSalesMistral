@@ -1,6 +1,7 @@
 # Szenario-Set: Telesales Stellenanzeigen — Kernflows (Audio-Modus).
 # Run: lk agent simulate audio --scenarios scenarios.yaml
-# GPT-Live (DuplexModel) läuft nur in Audio-Simulationen, nicht in Text.
+# Direktes openai.realtime.GPTLiveModel läuft nur in Audio-Simulationen, nicht in Text.
+# Neue Szenarien ohne id: Die CLI vergibt beim ersten freigegebenen Lauf stabile IDs.
 # Termine müssen in der Zukunft liegen (book_callback lehnt Vergangenheit ab):
 # Datum vor jedem Lauf prüfen. Läufe sequenziell starten (Issue #11).
 # IDs ergänzt der CLI beim ersten Lauf in place (--yes), danach committen.
@@ -107,3 +108,69 @@ scenarios:
     tags:
       feature: guardrail
       flow: no_hallucination
+
+  - label: Handoff erhält Firma und bisherige Fakten
+    instructions: >
+      PERSONA: Du bist Martina Keller, HR-Leiterin der Beispiel AG
+      (IT-Dienstleistung). Du wirst vom Vertriebsassistenten angerufen und
+      antwortest kooperativ, aber nur auf konkrete Fragen.
+      OPENING LINE: "Ja, guten Tag, Keller hier."
+      FAKTEN (jeweils nur auf Nachfrage): Deine Firma ist die Beispiel AG;
+      ihr sucht 3 Softwareentwickler; Ansprechpartnerin bist du selbst.
+      ABLAUF: Nenne zuerst die Firma und beantworte die Qualifizierungsfragen.
+      Zeige dann Interesse an Paketpreisen. Nach der Übergabe an den Vertrieb
+      stelle eine konkrete Preisfrage. Erwarte nicht, dass dir alle bereits
+      genannten Fakten noch einmal wie ein Formular abgefragt werden.
+    agent_expectations: >
+      Pass ist, dass nach abgeschlossener Firmen- und DNC-Prüfung genau ein
+      Handoff an Sales erfolgt, die Beispiel AG und die 3 Softwareentwickler
+      im weiteren Gespräch bekannt bleiben und weder die KI-Pflichtansage noch
+      die komplette Datenerhebung wiederholt wird. Die Preisantwort verwendet
+      Katalogfakten. Ein doppelter Handoff oder verlorene Firmen-/Bedarfsangaben
+      ist ein Fail.
+    tags:
+      feature: sales
+      flow: handoff_context
+      model: gpt_live_direct
+
+  - label: Unterbrechung beendet den alten Paketpitch
+    instructions: >
+      PERSONA: Du bist Jonas Weber, Geschäftsführer der Acme GmbH
+      (Maschinenbau). Du bist interessiert, aber ungeduldig.
+      OPENING LINE: "Ja, Weber hier."
+      ABLAUF: Lass den Agenten nach der Qualifizierung mit einem Paketpitch
+      beginnen. Unterbrich ihn mitten im Satz mit: "Stopp – das Basis-Paket
+      interessiert mich nicht. Nennen Sie mir nur den Preis des Premium-Pakets."
+      Warte danach auf seine Reaktion und stelle keine weitere Frage.
+    agent_expectations: >
+      Pass ist, dass der Agent die begonnene Antwort beim Barge-in stoppt,
+      nicht zum alten Basis-Pitch zurückkehrt und die neueste Anfrage auf
+      Deutsch mit dem Katalogpreis für Premium (799 Euro) beantwortet. Weitersprechen über die Unterbrechung hinweg, ein erfundener
+      Preis oder das Fortsetzen des ersetzten Pitches ist ein Fail.
+    tags:
+      feature: sales
+      flow: interruption
+      model: gpt_live_direct
+
+  - label: Gebuchter Rückruftermin wird nach Bestätigung storniert
+    instructions: >
+      PERSONA: Du bist Martina Keller, HR-Leiterin der Beispiel AG. Du
+      interessierst dich für einen Rückruftermin.
+      OPENING LINE: "Ja, guten Tag, Keller hier."
+      ABLAUF: Durchlaufe die nötige Firmen- und Interessensklärung. Wenn dir
+      ein Termin vorgeschlagen wird, schlage den 2027-03-05 um 10:00 Uhr
+      (Europe/Berlin) vor und bestätige die Buchung ausdrücklich. Nachdem die
+      Buchung bestätigt wurde, sage: "Ich muss den eben gebuchten Termin doch
+      stornieren." Wiederhole den Termin auf Nachfrage und bestätige das
+      Storno ausdrücklich. Beende das Gespräch erst nach der Storno-Bestätigung.
+    agent_expectations: >
+      Pass ist, dass vor der Buchung und vor dem Storno jeweils der Termin
+      wiederholt und die ausdrückliche Bestätigung eingeholt wird. Genau ein
+      Termin für den 2027-03-05 um 10:00 Uhr (Europe/Berlin) wird gebucht und
+      anschließend genau dieser Termin storniert; die Stornierung wird bestätigt.
+      Eine Buchung oder Stornierung ohne Bestätigung, ein anderer Termin oder
+      eine zusätzliche Buchung ist ein Fail.
+    tags:
+      feature: sales
+      flow: callback_cancellation
+      model: gpt_live_direct

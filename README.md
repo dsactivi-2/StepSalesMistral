@@ -1,19 +1,23 @@
 # Stellenanzeigen-Telesales Agent
 
-Modularer **LiveKit-Voice-Agent** (Deutsch, Outbound): Er ruft Firmen an und
+Modularer **LiveKit-Voice-Agent** (Deutsch/Bosnisch, Outbound): Er ruft Firmen an und
 verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
-**GPT-Live** (`openai/gpt-live-1.1`) via **LiveKit Inference**.
+**GPT-Live** (`openai/gpt-live-1.2` extern, `gpt-live-1.2` am Plugin) direkt über
+**OpenAI** mit globalem Endpunkt; Backend-Modell: **`gpt-6-luna`**.
 
-**Modellplanung – noch nicht umgesetzt:** Für A und B ist `openai/gpt-live-1.2` direkt über die OpenAI-API als Zielbild festgehalten. A nutzt dies bereits über den globalen Endpunkt; B bleibt im Ist-Zustand bei 1.1 über LiveKit Inference. Die Planung ist **keine Migration** und ändert Code, `.env` und Provider nicht. Eine spätere B-Umstellung erfordert einen eigenen ADR sowie Provider-, Secrets-, Datenroute-, Datenschutz- und Testprüfungen. Siehe [ADR-0008](docs/adr/0008-gpt-live-1-2-direkt-openai-planung.md).
+**Aktueller Migrationsstand #18:** Die direkte OpenAI-/Silero-Verdrahtung und die
+deterministischen Tests sind umgesetzt. Echte OpenAI-Calls, Audio-Abnahme und
+Deployment sind **noch nicht erfolgt**. Entscheidungen und Quellen: [ADR-0009](docs/adr/0009-gpt-live-1-2-direkt-openai-global.md) und [Modellrecherche](docs/research/gpt-live-1-2-direct-openai-migration.md).
 
 ## Was der Agent kann (Use Cases)
 
-- Begrüßung mit **KI-Pflichtansage** („Ich bin ein KI-Assistent und kein Mensch.")
+- Begrüßung mit **KI-Pflichtansage** („Ich bin ein KI-Assistent und kein Mensch.“)
 - **Do-Not-Call-Sperrlisten-Prüfung** vor jedem Verkaufsgespräch (Code-Guardrail)
 - **Qualifizierung**: gesuchte Positionen, Stellenanzahl, Ansprechpartner
 - **Handoff** an einen Verkaufsagenten bei Interesse
 - **Paket-Pitch** nur mit Katalog-Fakten (Stub: 299 / 799 / 1490 EUR) — keine erfundenen Preise
 - **Rückruftermin buchen**, zweistufig: Proposal → ausdrückliche Zustimmung → Buchung
+- **Rückruftermin stornieren** nur mit aktiver Proposal-ID und ausdrücklicher Bestätigung
 - **Angebot per E-Mail** versenden (nach Zustimmung, E-Mail validiert)
 - **Übergabe an einen Menschen**, wenn der Anrufer das will
 - **Gesprächsergebnis protokollieren** (Enum-validiert)
@@ -30,14 +34,16 @@ Die [Agentenübersicht (#17)](docs/agenten-uebersicht.md) listet alle Agentenkla
 | `src/telesales/state.py` | `LeadState` — genau ein autoritatives State-Objekt pro Session (Userdata) |
 | `src/telesales/tools.py` | Dünne `@function_tool`-Wrapper um `core.py`; Docstrings = Tool-Beschreibungen mit When-to-use |
 | `src/telesales/agents.py` | `QualifierAgent` → (Handoff) → `SalesAgent`; jeder Agent nur mit seinen Tools/Instructions |
-| `src/telesales/prompts.py` | Alle Texte: Voice-Instructions pro Phase + `BACKEND_INSTRUCTIONS` (GPT-Live-Split) |
+| `src/telesales/prompts.py` | Deutsche Voice-Instructions mit Conversation-/Delegation-Policies + `BACKEND_INSTRUCTIONS` |
 | `src/telesales/prompts_bs.py` | Bosnische Texte – Spiegel von prompts.py (gleiche Konstantennamen) |
 | `src/telesales/i18n.py` | Sprach-Auswahl `get_prompts(lang)` – expliziter Parameter, kein globaler Sprach-Zustand |
-| `src/telesales/main.py` | Entrypoint: `AgentServer`, `DuplexModel`-Verdrahtung, Session-Start |
+| `src/telesales/models.py` | Direkte OpenAI-Factory: DE/BS-Umgebungsauflösung, ID-Normalisierung, Base URL und Responses-Optionen |
+| `src/telesales/main.py` | Entrypoint: `AgentServer`, Session-Start und lokaler Silero-VAD-Prewarm |
 | `src/agent.py` | Dünner CLI-Einstieg — die LiveKit-CLI sucht standardmäßig u. a. unter `src/agent.py`; importiert aus `telesales.main` |
+| `tests/test_models.py` | Deterministische Modell-, Umgebungs-, VAD- und Dispatch-Tests mit Dummy-Key |
 | `tests/test_core.py` | Reine Logik-Tests — laufen ohne LiveKit und ohne LLM |
 | `tests/agent/` | Turn-Tests gegen die echten Agenten (pytest-Harness, braucht Credentials) |
-| `scenarios.yaml` | Ganzgesprächs-Simulationen (Judge-bewertet) |
+| `scenarios.yaml` / `scenarios.bs.yaml` | Vorbereitete Ganzgesprächs-Simulationen (Judge-bewertet, noch nicht ausgeführt) |
 | `scripts/wizard.sh` | Terminal-Wizard: Use-Case-Erklärung + Setup-Durchlauf |
 
 **Design-Regeln** (Code owns state, Modell interpretiert): Preise kommen
@@ -60,14 +66,17 @@ TELESALES_LANGUAGE=bs lk agent dev      # Terminal 2: Bosnisch (Dispatch-Name: s
 - **Texte:** `prompts.py` (de) / `prompts_bs.py` (bs), Auswahl über
   `i18n.get_prompts(lang)` – expliziter Parameter, keine globalen
   Sprach-Variablen (Vermischung ausgeschlossen).
+- **Modelle:** DE über `TELESALES_MODEL` / `TELESALES_BACKEND_MODEL`; BS über
+  `TELESALES_MODEL_BS` / `TELESALES_BACKEND_MODEL_BS` mit Fallback auf die
+  gemeinsamen Variablen.
 - **Logik** (`core.py`) und **State** (`LeadState`) bleiben gemeinsam – sprachneutral.
 - **Tools:** deutsche Wrapper + bosnische Wrapper (`build_*_bs()` in `tools.py`),
   identische Tool-Namen, sprachspezifische Beschreibungen.
-- **Stimme:** `TELESALES_VOICE` (de) / `TELESALES_VOICE_BS` (bs). **Die Docs
-  listen keine Sprachunterstützung pro GPT-Live-Stimme – bosnische Qualität
-  per Hörtest in `lk agent console` verifizieren.**
-- **Tests:** `tests/agent/test_agent_bs.py` (3 Turn-Tests) · Szenarien:
-  `scenarios.bs.yaml` (2 Szenarien, eigener Lauf).
+- **Stimme:** `TELESALES_VOICE` (de) / `TELESALES_VOICE_BS` (bs), vorerst `marin`.
+  Die offizielle OpenAI-Tabelle führt deutsche Stimmen (`nuri`, `juni`, `flitz`),
+  aber kein Bosnisch. DE/BS-Sprachqualität bleibt per Hörtest zu verifizieren.
+- **Tests:** `tests/agent/test_agent_bs.py` (3 Turn-Tests, nicht Teil des
+  deterministischen Laufs) · `scenarios.bs.yaml` (5 vorbereitete Szenarien).
 
 ## Schnellstart
 
@@ -78,8 +87,8 @@ TELESALES_LANGUAGE=bs lk agent dev      # Terminal 2: Bosnisch (Dispatch-Name: s
 Manuell:
 
 ```bash
-cp .env.example .env       # LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET eintragen
-uv sync
+cp .env.example .env       # LiveKit-Transport und OPENAI_API_KEY eintragen
+uv sync                    # installiert auch OpenAI- und Silero-Plugins
 lk cloud auth              # Browser-Bestätigung nötig
 lk agent dev               # Terminal 1: Agent mit Hot Reload
 lk agent console           # Terminal 2: mit dem Agenten sprechen
@@ -88,61 +97,79 @@ lk agent console           # Terminal 2: mit dem Agenten sprechen
 ## Testen
 
 ```bash
-uv run pytest tests/test_core.py   # Logik: deterministisch, keine Kosten
-uv run pytest tests/agent          # Turn-Tests: LLM via Inference (geringe Kosten)
-uv run pytest tests/agent/test_agent_bs.py   # bosnische Turn-Tests (3)
-lk agent simulate audio --scenarios scenarios.yaml      # Ganzgespräche, Judge-bewertet (GPT-Live: nur Audio)
-TELESALES_LANGUAGE=bs lk agent simulate audio --scenarios scenarios.bs.yaml  # bosnische Ganzgespräche
+uv run ruff check src tests
+uv run pytest tests/test_core.py tests/test_prompts.py tests/test_models.py tests/agent/test_transfer_guard.py -q
+uv run pytest tests/agent          # Turn-Tests: LLM via Inference, Kosten
+uv run pytest tests/agent/test_agent_bs.py   # bosnische Turn-Tests (3), Kosten
+lk agent simulate audio --scenarios scenarios.yaml      # kostenpflichtig, nur nach Freigabe
+TELESALES_LANGUAGE=bs lk agent simulate audio --scenarios scenarios.bs.yaml  # ebenfalls kostenpflichtig
 ```
 
-Die Scenario-IDs ergänzt der CLI beim ersten Simulations-Lauf in place
-(`--yes` überspringt die Rückfrage) — danach committen.
+Die deterministischen Tests verwenden Dummy-Keys und gemockte VAD und rufen
+keine Modelle auf. Die Scenario-IDs ergänzt die CLI beim ersten Simulations-Lauf
+in place (`--yes` überspringt die Rückfrage); neue Szenarien haben diese IDs
+noch nicht. Danach werden die IDs committed.
 
 ## Konfiguration (.env)
 
 | Variable | Default | Bedeutung |
 |---|---|---|
-| `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | — | LiveKit-Cloud-Credentials (Pflicht, auch für Inference) |
-| `TELESALES_MODEL` | `openai/gpt-live-1.1` | GPT-Live-Modell. `openai/gpt-live-1` ist laut Docs **deprecated** (Abschaltung 2027-06-01) |
-| `TELESALES_VOICE` | `marin` | Voice des GPT-Live-Modells |
-| `TELESALES_BACKEND_MODEL` | `gpt-5.6-luna` | Backend-Responses-Modell (Reasoning + Tool-Calls) |
+| `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | — | LiveKit-Credentials für Transport/Worker, nicht mehr für GPT-Live-Inference |
+| `OPENAI_API_KEY` | — | Eigener OpenAI-Key für Voice + Backend; bezahlte Nutzungsstufe erforderlich, niemals committen |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Globaler Endpunkt; leerer Wert wird auf diesen Default normalisiert, keine US-/EU-Zusage |
+| `TELESALES_MODEL` | `openai/gpt-live-1.2` | DE-Voice-Modell; am Plugin wird das Präfix `openai/` entfernt |
+| `TELESALES_BACKEND_MODEL` | `gpt-6-luna` | DE-Backend-Responses-Modell für Reasoning + Tool-Calls |
+| `TELESALES_VOICE` | `marin` | Stimme der deutschen Variante |
+| `TELESALES_MODEL_BS` | `openai/gpt-live-1.2` | BS-Voice-Modell; Fallback auf `TELESALES_MODEL` |
+| `TELESALES_BACKEND_MODEL_BS` | `gpt-6-luna` | BS-Backend-Modell; Fallback auf `TELESALES_BACKEND_MODEL` |
+| `TELESALES_VOICE_BS` | `marin` | Stimme der bosnischen Variante; bosnische Qualität nicht offiziell belegt |
 | `TELESALES_LANGUAGE` | `de` | `de` oder `bs` – Sprachvariante pro Worker (SDK: eine rtc_session pro Prozess) |
 | `TELESALES_AGENT_NAME` | automatisch | Dispatch-Name überschreiben (Default: `stellenanzeigen-telesales` bzw. `...-bs`) |
-| `TELESALES_VOICE_BS` | `marin` | Stimme der bosnischen Variante (Hörtest nötig, Docs ohne Sprach-Angaben) |
 
 ## GPT-Live-Besonderheiten (aus den Docs verifiziert)
 
-- Nutzung über `inference.DuplexModel`, **nicht** als String-Descriptor.
+- Direkte Nutzung über `openai.realtime.GPTLiveModel`, nicht über
+  `inference.DuplexModel` oder einen String-Descriptor.
+- Externe IDs dürfen `openai/` tragen; die direkte OpenAI-API erhält nur den
+  nackten Slug. Das Backend-Modell wird nicht normalisiert und bleibt `gpt-6-luna`.
 - **Split Instructions**: Das Voice-Modell bekommt die Agent-Instructions
-  (Persona, Delegationsregeln), das Backend-Modell bekommt
-  `BACKEND_INSTRUCTIONS` via `responses_options`. Das Voice-Modell sieht die
-  Tools nicht — die Prompts sind entsprechend formuliert.
+  (Persona, Conversation- und Delegationsregeln), das Backend-Modell bekommt
+  `BACKEND_INSTRUCTIONS` via `responses_options`.
+- **Tool-Calling:** Das Backend wählt die `@function_tool`-Methoden; das
+  Framework führt sie im Agent-Prozess aus. Konfiguriert sind
+  `parallel_tool_calls=False` und `reasoning.effort="medium"`.
+- **VAD:** Die AgentSession verwirft bei GPT-Live ihre Default-VAD. Deshalb
+  wird lokale Silero-VAD per Prewarm erzeugt und explizit übergeben.
+- **Route:** Der globale Endpunkt garantiert keine US- oder EU-Verarbeitung.
+  Backend-Modelle und Tools haben eigene Datenkontrollen.
 - Turn-Tests (`tests/agent/`) laufen mit einem Pipeline-LLM im Text-Modus und
   prüfen Tool-Aufrufe/Handoffs/Inhalte — **nicht** das GPT-Live-Audio-
-  Verhalten. Das decken Audio-Simulationen ab
-  (`lk agent simulate audio --scenarios scenarios.yaml`).
+  Verhalten. Das decken erst spätere, gesondert freigegebene Audio-Simulationen ab.
 
 ## Vor Produktion
 
+- `OPENAI_API_KEY`, bezahlte Nutzungsstufe, Konto-/Projektberechtigung und
+  gewünschte Datenroute mit dem tatsächlichen OpenAI-Konto prüfen.
+- DE/BS-Audio-Tests nach Kostenankündigung und ausdrücklicher Freigabe:
+  KI-Ansage, Handoff/Reconnect, Kontext, Barge-in, Tool-Reihenfolge und Storno.
 - `CRM_STUB` und `PACKAGES` in `core.py` durch echte APIs ersetzen
   (Signaturen behalten → Tools und Tests bleiben unverändert).
 - Outbound-Telefonie: LiveKit Phone Number oder SIP-Trunk + Dispatch-Regel
   (Docs: Telephony). Nummernkauf kostet — vorher klären.
 - Deploy: `lk agent create` / `lk agent deploy` (Details und Kosten vorher prüfen).
-- Nach Prompt-/Tool-Änderungen: Simulationen erneut laufen lassen.
 
 ## Verifikations-Stand
 
-- Gegen die LiveKit-Docs verifiziert (Session-Datum): Entrypoint
-  (`AgentServer` + `@server.rtc_session`), `inference.DuplexModel` mit
-  `extra_kwargs.responses_options`, `@function_tool` + `RunContext`,
-  Handoff durch Rückgabe einer Agent-Instanz mit
-  `chat_ctx.copy(exclude_instructions=True)`, Test-Harness
-  (`session.run`, `expect.next_event`, `is_message().judge()`,
-  `next_event(type="function_call")`, `contains_agent_handoff`),
-  Scenario-YAML-Schema, `lk agent dev/console/simulate`.
-- Lokal ausführbar geprüft: Logik-Tests (`tests/test_core.py`), Syntax aller
-  Dateien, `bash -n` für den Wizard.
-- **Nicht hier ausführbar** (brauchen deine LiveKit-Credentials): Framework-
-  Tests und Simulationen. Die Voice `marin` für deutsche Audio-Qualität ist
-  nicht verifiziert — im `lk agent console`-Test anhören.
+- Gegen LiveKit- und OpenAI-Docs verifiziert am **2026-12-30**: direkte
+  `GPTLiveModel`-Nutzung, `responses_options`, Modell-ID-Formen, Function
+  Tools, Handoff-/Startup-History-Grenzen, Silero-VAD, Scenario-YAML-Schema
+  und installierte CLI-Hilfe.
+- Installierte Versionen geprüft: `livekit-agents 1.9.7`,
+  `livekit-plugins-openai 1.9.7`, `livekit-plugins-silero 1.9.7`.
+- Lokal ausgeführt in #18: Ruff `All checks passed!`; **75 passed** mit
+  `tests/test_core.py`, `tests/test_prompts.py`, `tests/test_models.py` und
+  `tests/agent/test_transfer_guard.py`; beide Scenario-YAML-Dateien erfolgreich
+  geparst. Direktes Plugin-Objekt mit Dummy-Key konstruiert, kein Netzwerkcall.
+- **Nicht ausgeführt:** echte OpenAI-Calls, LLM-Turn-Tests, Audio-Simulationen,
+  Telefonie und Deployment. Die Audioqualität von `marin` in DE und BS sowie
+  die Konto-Verfügbarkeit von `gpt-live-1.2`/`gpt-6-luna` sind nicht verifiziert.

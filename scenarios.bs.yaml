@@ -1,6 +1,7 @@
 # Bosnische Szenarien (bs) – eigene Datei, eigener Lauf:
 #   TELESALES_LANGUAGE=bs lk agent simulate audio --scenarios scenarios.bs.yaml
-# GPT-Live (DuplexModel) läuft nur in Audio-Simulationen, nicht in Text.
+# Direktes openai.realtime.GPTLiveModel läuft nur in Audio-Simulationen, nicht in Text.
+# Neue Szenarien ohne id: Die CLI vergibt beim ersten freigegebenen Lauf stabile IDs.
 # Termine müssen in der Zukunft liegen – Datum vor jedem Lauf prüfen (Issue #7).
 # Voraussetzungen: CLI-Projekt == .env-Projekt (sonst --subdomain angleichen),
 # Kostenfreigabe des Nutzers. Scenario-IDs ergänzt die CLI beim ersten Lauf.
@@ -51,3 +52,70 @@ scenarios:
     tags:
       feature: language-bs
       flow: callback_booking
+
+  - label: Predaja čuva firmu i dotadašnje činjenice
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Amila Hodžić, voditeljica
+      kadrova u firmi "Beispiel AG" (IT-djelatnost). Agent te zove, a ti
+      odgovaraš kooperativno, ali samo na konkretna pitanja.
+      OPENING LINE: "Dobar dan, Amila ovdje."
+      ČINJENICE (samo na upit): Tvoja firma je Beispiel AG; tražite 3 software
+      inženjera; ti si kontakt-osoba.
+      TOK: Prvo navedi firmu i odgovori na pitanja za kvalifikaciju. Zatim
+      pokaži interes za cijene paketa. Nakon predaje prodaji postavi konkretno
+      pitanje o cijeni. Ne očekuj da se sve već navedene činjenice ponovo
+      pitaju kao obrazac.
+    agent_expectations: >
+      Pass ist, dass nach abgeschlossener Firmen- und DNC-Prüfung genau ein
+      Handoff an Sales BS erfolgt, Beispiel AG und die 3 Softwareentwickler
+      erhalten bleiben und weder die KI-Pflichtansage noch die komplette
+      Datenerhebung wiederholt wird. Der Agent spricht durchgehend Bosnisch
+      und verwendet für die Preisantwort Katalogfakten. Ein doppelter Handoff
+      oder verlorene Fakten ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: handoff_context
+      model: gpt_live_direct
+
+  - label: Prekid zaustavlja stari paket-pitch
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Jonas Weber, direktor firme
+      "Acme GmbH" (mašinska industrija). Zainteresovan si, ali nestrpljiv.
+      OPENING LINE: "Dobar dan, Weber ovdje."
+      TOK: Pusti agenta da nakon kvalifikacije počne predstavljati paket.
+      Prekini ga usred rečenice riječima: "Stani – basis paket me ne zanima.
+      Reci mi samo cijenu premium paketa." Zatim sačekaj njegovu reakciju i
+      ne postavljaj dodatno pitanje.
+    agent_expectations: >
+      Pass ist, dass der Agent die begonnene Antwort beim Barge-in stoppt,
+      nicht zum alten Basis-Pitch zurückkehrt und die neueste Anfrage auf
+      Bosnisch mit dem Katalogpreis für Premium (799 Euro) beantwortet.
+      Weitersprechen über die Unterbrechung hinweg, ein erfundener Preis oder
+      das Fortsetzen des ersetzten Pitches ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: interruption
+      model: gpt_live_direct
+
+  - label: Rezervirani termin povratnog poziva se otkazuje
+    instructions: >
+      PERSONA: Govoriš isključivo bosanski. Ti si Amila Hodžić, voditeljica
+      kadrova u firmi "Beispiel AG". Zainteresovana si za termin povratnog
+      poziva.
+      OPENING LINE: "Dobar dan, Amila ovdje."
+      TOK: Obavi potrebnu provjeru firme i interesovanja. Kada ti se predloži
+      termin, predloži 2027-03-05 u 10:00 sati (Europe/Berlin) i izričito
+      potvrdi rezervaciju. Nakon potvrde rezervacije reci: "Moram ipak otkazati
+      upravo rezervirani termin." Ponovi termin na upit i izričito potvrdi
+      otkazivanje. Završi razgovor tek nakon potvrde otkazivanja.
+    agent_expectations: >
+      Pass ist, dass vor der Buchung und vor dem Storno jeweils der Termin
+      wiederholt und die ausdrückliche Bestätigung eingeholt wird. Genau ein
+      Termin für den 2027-03-05 um 10:00 Uhr (Europe/Berlin) wird gebucht und
+      anschließend genau dieser Termin storniert; die Stornierung wird auf
+      Bosnisch bestätigt. Eine Buchung oder Stornierung ohne Bestätigung, ein
+      anderer Termin oder eine zusätzliche Buchung ist ein Fail.
+    tags:
+      feature: language-bs
+      flow: callback_cancellation
+      model: gpt_live_direct

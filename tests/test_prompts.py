@@ -11,6 +11,7 @@ PROMPT_KONSTANTEN = (
     "AGENT_NAME",
     "AI_DISCLOSURE",
     "_SHARED_RULES",
+    "_CONVERSATION_POLICIES",
     "QUALIFIER_DATA_RULES",
     "SALES_DATA_RULES",
     "QUALIFIER_INSTRUCTIONS",
@@ -99,3 +100,32 @@ def test_werkzeugfehler_ohne_interne_codes():
     bs = _all_texts(prompts_bs)
     assert "ne navodi interne kodove grešaka" in bs
     assert "proslijedi je objektivno" not in bs
+
+
+def test_gpt_live_policy_abschnitte_in_beiden_sprachen():
+    from telesales import prompts, prompts_bs
+
+    for module in (prompts, prompts_bs):
+        for instructions in (module.QUALIFIER_INSTRUCTIONS, module.SALES_INSTRUCTIONS):
+            for heading in (
+                "Backchannel policy:",
+                "Interruption policy:",
+                "Delegation policy:",
+            ):
+                assert heading in instructions
+
+
+def test_voice_sales_texte_ohne_konkrete_toolnamen():
+    from telesales import prompts, prompts_bs
+
+    assert "cancel_callback" not in prompts.SALES_INSTRUCTIONS
+    assert "cancel_callback" not in prompts_bs.SALES_INSTRUCTIONS
+
+
+def test_backend_delegation_bleibt_sequenziell():
+    from telesales import prompts, prompts_bs
+
+    assert "nacheinander aus" in prompts.BACKEND_INSTRUCTIONS
+    assert "jedan za drugim" in prompts_bs.BACKEND_INSTRUCTIONS
+    assert "aktiven Buchung" in prompts.BACKEND_INSTRUCTIONS
+    assert "aktivne rezervacije" in " ".join(prompts_bs.BACKEND_INSTRUCTIONS.split())

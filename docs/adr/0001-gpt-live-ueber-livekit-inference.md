@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0009
 ---
 # GPT-Live über LiveKit Inference mit DuplexModel und geteilten Instructions
 
@@ -10,3 +10,5 @@ Kontext: Der Agent soll das Full-Duplex-Sprachmodell GPT-Live nutzen. Entschiede
 **Considered Options:** OpenAI-Plugin direkt (eigener OpenAI-Key, eigene Abrechnung) — verworfen, weil Inference weniger Credentials und einfachere Modellwechsel bietet. Klassische STT-LLM-TTS-Pipeline — verworfen, weil ausdrücklich GPT-Live (Full-Duplex) gewünscht war.
 
 **Consequences:** Turn-Tests laufen mit einem Pipeline-LLM (ADR-0005), nicht mit GPT-Live; das Audio-Verhalten wird über Simulationen geprüft.
+
+**Status-Nachtrag 2026-12-30:** Diese historische Entscheidung ist durch [ADR-0009](0009-gpt-live-1-2-direkt-openai-global.md) ersetzt. Issue #18 stellt auf direkten OpenAI-Zugang mit globalem Endpunkt um. Produktive Audio- und Deployment-Prüfungen bleiben gesondert freizugeben; der frühere Text wird als Historie unverändert erhalten.

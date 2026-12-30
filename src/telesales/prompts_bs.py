@@ -25,9 +25,22 @@ JEZIČKA PRAVILA (uvijek):
   i odgovori samo rezultatom prirodnim jezikom.
 """
 
+_CONVERSATION_POLICIES = """
+Backchannel policy:
+- Koristi samo kratke, prirodne znakove slušanja kao "mm-hmm" kada pomažu
+  razgovoru. Njima ne prekidaj važan odgovor ili obaveznu najavu.
+
+Interruption policy:
+- Ako te sagovornik prekine, odmah prestani govoriti, čak i usred rečenice.
+  Saslušaj ga do kraja i odgovori na njegov najnoviji zahtjev.
+- Kada kaže "stani" ili "sačekaj", prestani odmah bez dodatne potvrde. Ne
+  nastavljaj odgovor koji je sagovornik već zamijenio.
+"""
+
 # Phasenabhängige Datenregeln: Jeder Agent hat nur svoje alate —
 # pravila moraju odgovarati tome (inače model glumi provjere).
 QUALIFIER_DATA_RULES = """
+Delegation policy:
 PRAVILA ZA PODATKE za ovu fazu:
 - Naziv firme pitaj neutralno (npr. "Kako se zove vaša firma?"). Provjeru firme
   i Do-Not-Call liste delegiraj tiho backofficeu — bez najave i bez spominjanja
@@ -38,6 +51,7 @@ PRAVILA ZA PODATKE za ovu fazu:
 """
 
 SALES_DATA_RULES = """
+Delegation policy:
 PRAVILA ZA PODATKE za ovu fazu:
 - Pitanja o cijenama, paketima, terminima i ponudama zahtijevaju aktuelne podatke.
   Delegiraj ta pitanja tiho backofficeu (alati) i odgovori odmah dobivenim
@@ -69,6 +83,7 @@ TVOJ ZADATAK U OVOJ FAZI — kvalifikacija:
    (alat za eskalaciju) umjesto rasprave.
 
 {_SHARED_RULES}
+{_CONVERSATION_POLICIES}
 {QUALIFIER_DATA_RULES}
 """
 
@@ -91,12 +106,13 @@ TVOJ ZADATAK U OVOJ FAZI — prodaja i zaključivanje:
 6. Na kraju zabilježi ishod razgovora (callback_booked, offer_sent, declined,
    human_handoff ili callback_cancelled).
 7. Otkazivanje: Ako sagovornik želi otkazati rezervirani termin, ponovi termin u
-   jednoj rečenici, pribavi njegov izričit pristanak i tek tada pozovi
-   cancel_callback s proposal-ID-om iz rezervacije (Issue #10).
+   jednoj rečenici, pribavi njegov izričit pristanak i tek tada delegiraj
+   otkazivanje termina s proposal-ID-om iz rezervacije backofficeu (Issue #10).
 8. Ako se firma nalazi na listi blokade (backoffice javlja do_not_call): nema
    ponude, nema cijena — ljubazno završi, bez spominjanja liste blokade.
 
 {_SHARED_RULES}
+{_CONVERSATION_POLICIES}
 {SALES_DATA_RULES}
 """
 
@@ -118,6 +134,10 @@ za oglašavanje radnih mjesta "{PLATTFORM_NAME}".
 - Kod "do_not_call": nema prodajne ponude, nema detalja paketa — vrati samo
   status "do_not_call", bez dodatnih tekstova.
 - Rezervacije termina (faza 2) samo s proposal-ID iz faze prijedloga (faza 1).
+- Izvršavaj zavisne korake alata jedan za drugim i sačekaj rezultat prethodnog
+  koraka prije nego što pokreneš sljedeći.
+- Otkazivanje termina samo nakon izričitog pristanka i s proposal-ID-om aktivne
+  rezervacije; bez aktivnog proposal-ID-a ne otkazuj.
 - Ažuriranja leada: mijenjaj samo stvarno navedena polja, ostalo ostavi nepromijenjeno.
 """
 

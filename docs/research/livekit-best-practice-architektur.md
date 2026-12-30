@@ -2,6 +2,8 @@
 
 **Stand:** 2026-12-29
 
+**Aktualisiert:** 2026-12-30 – alle Ist-/Plan-Aussagen zur Modellmigration sind historischer Stand; siehe Nachtrag am Ende.
+
 **Repository B:** `StepSalesMistral`, Branch `feat/9-10-transfer-guard-und-storno`, HEAD `b585fc82be7c868fb2464b40af5d6308cc8b7de7`
 
 **Auftrag:** Best-Practice-Zielarchitektur auf Basis aktueller LiveKit-Docs, installiertem SDK, OpenAI-Agents-SDK als Pattern-Vergleich, unabhängiger Kritik und Parent-Gegenprüfung.
@@ -383,3 +385,7 @@ Vor einer Produktivfreigabe bleiben offen:
 - Keine vollständige Rechts-, DSGVO- oder §-7-UWG-Prüfung; dazu sind Auftraggeber/Rechtsteam erforderlich.
 - Keine belastbaren eigenen DE/BS-Latenz-, AMD- oder Sprachqualitätsmessungen in diesem Designauftrag.
 - Keine Kosten- oder Verfügbarkeitszusage für künftige Turn-, Simulations-, Audio- oder Produktivläufe.
+
+## Nachtrag 2026-12-30 – Ist-/Plan-Aussagen zur Modellmigration
+
+Alle Aussagen in diesem Bericht zu **B = Ist 1.1 über LiveKit Inference, Plan 1.2 nicht migriert** beschreiben ausschließlich den Stand vom 2026-12-29. Sie sind durch [ADR-0009](../adr/0009-gpt-live-1-2-direkt-openai-global.md) und Issue #18 ersetzt: direkter OpenAI-Zugang über den **globalen** Endpunkt, `gpt-live-1.2` mit `gpt-6-luna`, separate BS-Variablen und zunächst unveränderter Handoff. Phase 1 ist lokal umgesetzt, aber ohne echte OpenAI-Calls, Audio-Abnahme oder Deployment. Die frühere EU-Aussage zu 1.2 ist durch die vollständig abgerufene aktuelle Residency-Tabelle (US und EU) zu präzisieren. Die übrigen Architekturempfehlungen bleiben Historie und werden nicht still umgeschrieben. Details: [Aktuelle Modellrecherche](gpt-live-1-2-direct-openai-migration.md).
