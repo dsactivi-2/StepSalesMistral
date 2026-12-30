@@ -1,0 +1,81 @@
+# Agentenübersicht und persönliche Bewertung
+
+Verbindliche Übersicht aller Agentenklassen in **StepSalesMistral**. Projektversion: **0.1.0**; fachlicher Code-Stand dieser ersten Fassung: **`2f0ed93`** (Merge von PR #15). Erstellt am **30.12.2026** im Issue [#17](https://github.com/dsactivi-2/StepSalesMistral/issues/17).
+
+Die Update-Pflicht bei jedem Agenten-PR steht in [AGENTS.md](../AGENTS.md). Diese Datei ist die einzige autoritative Tabelle; `AGENTS.md` und `README.md` verweisen nur hierher.
+
+## 1. Agenten-Inhaltsverzeichnis
+
+| Agent | Version / Code-Stand | Sprache / Dispatch | Modelle und Stimme (Ist-Defaults) | Erstellt | Erster belegter Test | Letzter belegter Test | Finale Benotung | Kurzbeschreibung |
+|---|---|---|---|---|---|---|---|---|
+| [QualifierAgent](../src/telesales/agents.py#L67) | `0.1.0`<br>`2f0ed93` | Deutsch<br>`stellenanzeigen-telesales` | `openai/gpt-live-1.1`<br>`gpt-5.6-luna`<br>Stimme `marin` | 29.12.2026<br>[`b7a7ac7`](https://github.com/dsactivi-2/StepSalesMistral/commit/b7a7ac7f3692e0b446a784df6d64b1ae8313e055) | 29.12.2026, 04:55:45 UTC<br>[CI 52452415947](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52452415947) · **success** | 30.12.2026, 01:51:27 UTC<br>[CI 52657938921](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52657938921) · **success** | **Offen – noch nicht bewertet** | Outbound-Einstieg als Lena: KI-Ansage, Firma und DNC prüfen, Lead qualifizieren, bei Interesse an Sales übergeben. |
+| [SalesAgent](../src/telesales/agents.py#L32) | `0.1.0`<br>`2f0ed93` | Deutsch<br>`stellenanzeigen-telesales` | `openai/gpt-live-1.1`<br>`gpt-5.6-luna`<br>Stimme `marin` | 29.12.2026<br>[`b7a7ac7`](https://github.com/dsactivi-2/StepSalesMistral/commit/b7a7ac7f3692e0b446a784df6d64b1ae8313e055) | 29.12.2026, 04:55:45 UTC<br>[CI 52452415947](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52452415947) · **success** | 30.12.2026, 01:51:27 UTC<br>[CI 52657938921](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52657938921) · **success** | **Offen – noch nicht bewertet** | Deutsches Verkaufsgespräch: Katalog und Preise, Einwände, Termine buchen/stornieren, Angebote und Outcome. |
+| [QualifierAgentBs](../src/telesales/agents.py#L136) | `0.1.0`<br>`2f0ed93` | Bosnisch<br>`stellenanzeigen-telesales-bs` | `openai/gpt-live-1.1`<br>`gpt-5.6-luna`<br>Stimme `marin` | 29.12.2026<br>[`06eacd2`](https://github.com/dsactivi-2/StepSalesMistral/commit/06eacd244dd385149b99c33815fae3063518217b) | 29.12.2026, 11:30:35 UTC<br>[CI 52511165217](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52511165217) · **success** | 30.12.2026, 01:51:27 UTC<br>[CI 52657938921](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52657938921) · **success** | **Offen – noch nicht bewertet** | Bosnischer Einstieg mit eigener KI-Ansage, Firmen-/DNC-Prüfung, Qualifizierung und Handoff an Sales BS. |
+| [SalesAgentBs](../src/telesales/agents.py#L119) | `0.1.0`<br>`2f0ed93` | Bosnisch<br>`stellenanzeigen-telesales-bs` | `openai/gpt-live-1.1`<br>`gpt-5.6-luna`<br>Stimme `marin` | 29.12.2026<br>[`06eacd2`](https://github.com/dsactivi-2/StepSalesMistral/commit/06eacd244dd385149b99c33815fae3063518217b) | 29.12.2026, 11:30:35 UTC<br>[CI 52511165217](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52511165217) · **success** | 30.12.2026, 01:51:27 UTC<br>[CI 52657938921](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52657938921) · **success** | **Offen – noch nicht bewertet** | Bosnisches Verkaufsgespräch mit Paketberatung, Einwänden, Terminbuchung/-storno, Angebot und Outcome. |
+
+**Versionslesart:** `0.1.0` ist die [Projektversion](../pyproject.toml#L3); die Agentenklassen haben keine eigenen semantischen Versionsnummern. `2f0ed93` ist der gemeinsame Code-Stand, keine zusätzliche Agentenversion.
+
+**Modelllesart:** Die Tabelle zeigt die [Ist-Defaults aus `main.py`](../src/telesales/main.py#L50-L63); Umgebungsvariablen können sie überschreiben. Die Zielplanung `openai/gpt-live-1.2` direkt über OpenAI ist in [ADR-0008](adr/0008-gpt-live-1-2-direkt-openai-planung.md) dokumentiert, aber **nicht migriert**.
+
+## 2. Bedeutung und Grenzen der Testdaten
+
+- Alle Uhrzeiten sind **UTC** und bezeichnen den Start des jeweiligen Testschritts. „Erstellt“ bezeichnet den Commit, der die Klasse eingeführt hat; spätere Fixes überschreiben dieses Datum nicht.
+- „Erster belegter Test“ ist der früheste abrufbare CI-Lauf nach dem Erstellungscommit, in dem der Schritt **Logik-Tests** tatsächlich ausgeführt wurde. Setup-Abbrüche ohne Testexecution zählen nicht. Das beweist nicht, dass es vorher keine lokalen Tests gab.
+- Der früheste DE-Workflow [CI 52452338620](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52452338620) scheiterte bereits in **Set up job** (04:55:06–04:55:07 UTC), bevor Tests liefen. Der erste tatsächliche DE-Testschritt lief am **29.12.2026 von 04:55:45 bis 04:55:46 UTC** in [CI 52452415947](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52452415947) · **success**.
+- Der erste BS-Testschritt lief am **29.12.2026 von 11:30:35 bis 11:30:37 UTC**. Der letzte gemeinsame Testschritt lief am **30.12.2026 von 01:51:27 bis 01:51:32 UTC** in [CI 52657938921](https://github.com/dsactivi-2/StepSalesMistral/actions/runs/52657938921) · **success**.
+- Der aktuelle CI-Umfang ist `uv run pytest tests/test_core.py tests/test_prompts.py tests/agent/test_transfer_guard.py -q` plus Ruff. Historische Läufe können einen anderen Umfang gehabt haben; der verlinkte Lauf ist maßgeblich.
+- **Nicht durch diesen CI-Nachweis abgedeckt:** die LLM-abhängigen Turn-Tests `tests/agent/test_agent_turns.py` und `tests/agent/test_agent_bs.py`, Audio-Simulationen, echte Telefonie und die bosnische Hörqualität. Ein grüner CI-Lauf ist daher keine finale Qualitätsnote.
+
+## 3. Persönlicher Fragenkatalog – 10 Fragen, je 1–5 Sterne
+
+Dieser Katalog ist für die **persönliche Bewertung durch den Nutzer** vorgesehen. Coding-Agenten tragen nur die vom Nutzer vergebenen Werte ein und vergeben keine eigenen Sterne.
+
+| Sterne | Bedeutung |
+|---:|---|
+| 1 | Unzureichend – zentrale Anforderungen sind nicht erfüllt. |
+| 2 | Mangelhaft – erhebliche fachliche oder technische Lücken. |
+| 3 | Brauchbar – funktioniert, hat aber sichtbare Lücken. |
+| 4 | Gut – solide Umsetzung mit kleinen Lücken. |
+| 5 | Sehr gut – überzeugend umgesetzt und durch Nachweise gestützt. |
+
+### Die zehn Bewertungsfragen
+
+1. Sind Rollen, Instructions und Tools des Agenten klar und modular voneinander getrennt?
+2. Führt der Agent kurze, natürliche und zielgerichtete Gespräche?
+3. Ist die Sprachqualität einschließlich Ton, Verständlichkeit und KI-Pflichtansage angemessen?
+4. Bleibt der Agent bei Firmen-, Paket-, Preis- und Terminfakten nachweisbar korrekt?
+5. Arbeiten Tools und Code-Guards zuverlässig, insbesondere bei DNC, Validierung und State?
+6. Erhält der Handoff von Qualifier zu Sales den Kontext ohne Wiederholungen oder Faktenverlust?
+7. Sind Terminvorschlag, Buchung, Storno und Angebotsversand sicher und nachvollziehbar?
+8. Reagiert der Agent bei Toolfehlern, unbekannten Firmen, DNC und Menschenwunsch korrekt?
+9. Ist das Verhalten durch Regressionstests, Turn-Tests und Szenarien ausreichend abgesichert?
+10. Sind Wartbarkeit, Dokumentation, Beobachtbarkeit und Betriebsnachweise auf einem guten Stand?
+
+### Ausfüllmatrix
+
+Ersetze jedes `—` durch eine ganze Zahl von **1 bis 5**. Bewerte jeden Agenten unabhängig.
+
+| Nr. | QualifierAgent DE | SalesAgent DE | QualifierAgentBs | SalesAgentBs |
+|---:|---:|---:|---:|---:|
+| 1 | — | — | — | — |
+| 2 | — | — | — | — |
+| 3 | — | — | — | — |
+| 4 | — | — | — | — |
+| 5 | — | — | — | — |
+| 6 | — | — | — | — |
+| 7 | — | — | — | — |
+| 8 | — | — | — | — |
+| 9 | — | — | — | — |
+| 10 | — | — | — | — |
+| **Summe (max. 50)** | — | — | — | — |
+| **Durchschnitt (Summe ÷ 10)** | — | — | — | — |
+| **Prozent (Summe ÷ 50 × 100)** | — | — | — | — |
+| **Finale Benotung** | — | — | — | — |
+
+**Berechnung:** Durchschnitt = Summe ÷ 10; Prozent = Summe ÷ 50 × 100. Beispiel: 40 von 50 Sternen ergeben **4,0 von 5 Sternen = 80 %**. Nach dem Ausfüllen wird das Ergebnis auch in der Spalte **Finale Benotung** der Tabelle in Abschnitt 1 eingetragen.
+
+## 4. Verbindliche Pflege
+
+Bei jedem PR, der Agenten, Prompts, Tools, Modelle, Sprachen oder deren Tests ändert, ist diese Datei gemäß [AGENTS.md](../AGENTS.md) zu aktualisieren: Stammdaten und Code-Stand pflegen, bei neuen Agenten das Erstellungsdatum aus dem Einführungscommit belegen, den ersten belegten Test nur einmal setzen und den letzten belegten Test mit Datum, Ergebnis und Nachweis aktualisieren. Nicht ausgeführte Prüfungen und nicht vergebene Bewertungen bleiben ausdrücklich offen.
+
+Vor jedem **Push** prüft der Coding-Agent Repo/Remote, Branch, Commit und das ausdrücklich freigegebene Ziel. Vor jedem **Deploy** kommen Zielplattform, LiveKit-Projekt, Agent/Deployment und Web-Test-/Produktiv-Modus hinzu. Diese Regeln betreffen nur Coding-Agenten; sie ändern weder Voice-Agent-Code noch Dispatch-Namen.

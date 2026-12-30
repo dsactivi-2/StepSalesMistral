@@ -18,6 +18,10 @@ verkauft **Stellenanzeigen-Pakete** an die Personalabteilung. Gebaut auf
 - **Übergabe an einen Menschen**, wenn der Anrufer das will
 - **Gesprächsergebnis protokollieren** (Enum-validiert)
 
+## Agentenübersicht und Bewertung
+
+Die [Agentenübersicht (#17)](docs/agenten-uebersicht.md) listet alle Agentenklassen mit Projektversion und Code-Stand, Sprache, Modellen, Erstellungsdatum, belegten Testläufen und finaler Benotung. Der enthaltene Katalog mit **zehn Fragen und je 1–5 Sternen** ist für die persönliche Bewertung durch den Nutzer vorgesehen. Bei jedem Agenten-PR ist die Übersicht gemäß [AGENTS.md](AGENTS.md) zu aktualisieren.
+
 ## Modularer Aufbau
 
 | Modul | Verantwortung |

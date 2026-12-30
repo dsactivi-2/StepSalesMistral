@@ -13,6 +13,7 @@ Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer 
 | Dokument | Ort | Wann pflegen |
 |---|---|---|
 | Projektübersicht | `README.md` | bei Struktur- oder Setup-Änderungen |
+| Agentenübersicht & Bewertung | `docs/agenten-uebersicht.md` | bei **jedem Agenten-PR** verpflichtend: Stammdaten, Version/Stand, Erstellungsdatum, belegte Testläufe und finale Benotung pflegen |
 | Agenten-Regeln | `AGENTS.md` (diese Datei) | bei neuen Konventionen, Befehlen oder Sicherheitsregeln |
 | Claude-Code-Einstieg | `CLAUDE.md` | nur Verweis auf AGENTS.md — keine doppelten Regeln pflegen |
 | Architektur-Entscheidungen | `docs/adr/` | bei schwer umkehrbaren Entscheidungen; Status bei Revidierung (s. „Issues und ADRs pflegen") |
@@ -29,6 +30,7 @@ Alle Dokumente des Repos mit Ort und Pflege-Anweisung — bei Änderungen immer 
 | Preise, Pakete, Firmen-Daten, Sperrliste, Buchungs- und Validierungsregeln | `src/telesales/core.py` |
 | Neue Tools | Logik in `core.py`, de- + bs-Wrapper in `tools.py` (`build_*_bs()`), Registrierung in `agents.py` |
 | Workflow, Handoffs, Tool-Zuordnung je Phase | `src/telesales/agents.py` |
+| Agentenübersicht, Testhistorie und persönliche Bewertung | `docs/agenten-uebersicht.md` |
 | Modell, Stimme, Backend-Modell | `.env` (`TELESALES_MODEL`, `TELESALES_VOICE`, `TELESALES_VOICE_BS`, `TELESALES_BACKEND_MODEL`) |
 | Sprachvariante starten | `TELESALES_LANGUAGE=bs lk agent dev` – eigener Worker pro Sprache (siehe `main.py`) |
 | Kompletter Änderungs-Ablauf | Skill `agent-anpassen` |
@@ -56,9 +58,25 @@ lk agent simulate audio --scenarios scenarios.yaml  # kostet, GPT-Live nur Audio
 - **Schwer umkehrbare Entscheidungen als ADR** in `docs/adr/` festhalten (fortlaufende Nummer, Dateiname mit Slug, kurz: Kontext, Entscheidung, Begründung).
 - Nach Prompt-/Tool-Änderungen: Tests laufen lassen und betroffene Szenarien in `scenarios.yaml` mitprüfen (Ablauf: Skill `agent-anpassen`).
 
+## Agentenübersicht bei jedem Agenten-PR pflegen
+
+Vor dem Erstellen und vor dem Merge eines PR, der Agenten, Prompts, Tools, Modelle, Sprachen oder deren Tests ändert, [docs/agenten-uebersicht.md](docs/agenten-uebersicht.md) aktualisieren:
+
+1. Neue oder geänderte Agenten mit Klasse, Projektversion/Code-Stand, Sprache/Dispatch, Ist-Modellen und kurzer Verantwortung eintragen; Zielplanungen vom Ist-Zustand trennen.
+2. Bei neuen Agenten das Erstellungsdatum aus dem Einführungscommit belegen. Vorhandene Erstellungsdaten nicht durch spätere Fixes überschreiben.
+3. „Erster belegter Test“ nur einmal mit Datum, Ergebnis und Link/Befehl setzen; „Letzter belegter Test“ mit dem tatsächlich neuesten Lauf aktualisieren. Nur Läufe zählen, in denen der Testschritt nachweisbar ausgeführt wurde; Setup-Abbrüche ohne Testexecution zählen nicht. Nicht ausgeführte Turn-/Audio-Tests ausdrücklich als nicht verifiziert kennzeichnen.
+4. Die finale Benotung nur aus der vom Nutzer ausgefüllten 10-Fragen-Matrix (je 1–5 Sterne) übernehmen und niemals selbst Sterne vergeben. Nicht belegte Daten als „nicht belegt“ markieren.
+5. Im PR-Beschrieb die Aktualisierung der Übersicht erwähnen sowie Dokumentlinks und die passenden Projekt-Checks prüfen.
+
+## Coding-Agenten: Push- und Deploy-Ziel prüfen
+
+- Vor jedem Push `git remote -v`, `git branch --show-current` und `git rev-parse HEAD` lesen und mit dem ausdrücklich freigegebenen Repo, Branch und PR abgleichen. Nur den exakt autorisierten Remote und Branch pushen; bei Abweichung oder Unsicherheit stoppen und fragen.
+- Vor jedem Deploy zusätzlich Zielplattform, LiveKit-Projekt, Agent-Name/Deployment und Web-Test-/Produktiv-Modus benennen und genau dafür eine Freigabe einholen. Nicht aus einem alten README-Status auf das aktuelle Ziel schließen.
+- Diese manuellen Regeln gelten nur für Coding-Agenten. Sie ändern keine Voice-Agenten und keine Dispatch-Namen; die bestehenden Freigaben und Pflicht-Checks bleiben zusätzlich erforderlich.
+
 ## Issues und ADRs pflegen
 
-- **Aufgaben und Bugs als GitHub Issues führen** (Repo `dsactivi-2/StepSalesMistral`): neue Features, Fehler und größere Änderungen als Issue anlegen — mit Label (`bug`, `enhancement`, `dokumentation`) und einem prüfbaren Acceptance-Kriterium. Die Issue-Nummer in Branch-Namen und Commit-Nachrichten referenzieren; das Issue schließen, sobald der zugehörige PR gemergt ist. Vor neuer Arbeit offene Issues kurz sichten, damit nichts doppelt angelegt wird.
+- **Aufgaben und Bugs als GitHub Issues führen** (Repo `dsactivi-2/StepSalesMistral`): neue Features, Fehler und größere Änderungen als Issue anlegen — mit Label (`bug`, `enhancement`, `documentation`) und einem prüfbaren Acceptance-Kriterium. Die Issue-Nummer in Branch-Namen und Commit-Nachrichten referenzieren; das Issue schließen, sobald der zugehörige PR gemergt ist. Vor neuer Arbeit offene Issues kurz sichten, damit nichts doppelt angelegt wird.
 - **ADRs aktiv pflegen** (`docs/adr/`): neue schwer umkehrbare Entscheidungen als neue Datei mit fortlaufender Nummer anlegen. Wird eine Entscheidung revidiert, den Status der alten ADR im Frontmatter auf `deprecated` oder `superseded by ADR-NNNN` setzen, statt sie still umzuschreiben. ADR-Änderungen im PR-Beschrieb erwähnen.
 
 ## Sicherheit
